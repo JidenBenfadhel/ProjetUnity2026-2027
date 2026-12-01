@@ -11,6 +11,10 @@ public class NPCManager : MonoBehaviour
     [Header("Movement")]
     public float moveSpeed = 2.5f;
     public float rotationSpeed = 10f;
+
+    [Header("Avatar Settings")]
+    public float avatarScale = 1.75f;
+
     private Animator avatarAnimator;
 
     private async void Start()
@@ -48,6 +52,7 @@ public class NPCManager : MonoBehaviour
             Debug.Log("3 - Avatar chargé !");
 
             avatarTransform = avatar.Root.transform;
+            avatarTransform.localScale = Vector3.one * avatarScale;
             avatarAnimator = avatar.Animator;
 
             if (avatarAnimator != null)

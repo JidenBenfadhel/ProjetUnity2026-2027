@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class TimerManager : MonoBehaviour
@@ -7,19 +8,31 @@ public class TimerManager : MonoBehaviour
     [Tooltip("Composant texte du chrono (HUD)")]
     public TextMeshProUGUI timerText;
 
+    [Tooltip("Image de remplissage de la barre (Image Type = Filled, Horizontal)")]
+    public Image timerBar;
+
+    [Tooltip("Couleur de la barre selon le temps restant (gauche = vide, droite = plein)")]
+    public Gradient barColor;
+
+    [Header("Démarrage")]
+    [Tooltip("Lance le chrono dès l'ouverture de la scène (pratique pour tester la scène Travail seule)")]
+    public bool startOnSceneLoad = false;
+
+    [Tooltip("Temps utilisé si aucune recette/commande n'est trouvée")]
+    public float defaultTime = 60f;
+
     private float currentTime;
+    private float totalTime;
     private bool isTimerRunning = false;
     private ClientManager clientManager;
 
     private void Awake()
     {
-        // On récupère automatiquement la référence au ClientManager dans la scène
         clientManager = FindAnyObjectByType<ClientManager>();
     }
 
     private void OnEnable()
     {
-        // Abonnement au changement d'état
         GameManager.OnGameStateChanged += HandleGameStateChanged;
     }
 
@@ -28,11 +41,27 @@ public class TimerManager : MonoBehaviour
         GameManager.OnGameStateChanged -= HandleGameStateChanged;
     }
 
+    private void Start()
+    {
+        if (startOnSceneLoad)
+        {
+            Debug.Log("TimerManager : démarrage automatique (Start On Scene Load)");
+            StartTimer();
+        }
+        else if (GameManager.Instance != null)
+        {
+            // Si l'état "Gateau" a été annoncé AVANT que cette scène soit chargée,
+            // on ne l'a pas reçu : on le vérifie nous-mêmes.
+            HandleGameStateChanged(GameManager.Instance.CurrentState);
+        }
+    }
+
     private void HandleGameStateChanged(GameManager.GameState newState)
     {
+        Debug.Log("TimerManager : état = " + newState);
+
         if (newState == GameManager.GameState.Gateau)
         {
-            // On vérifie qu'on est bien en mode Challenge avant de lancer le chrono
             if (GameManager.Instance.CurrentMode == GameManager.GameMode.Challenge)
             {
                 StartTimer();
@@ -40,62 +69,76 @@ public class TimerManager : MonoBehaviour
             else
             {
                 if (timerText != null) timerText.text = "Mode Libre";
+                if (timerBar != null) timerBar.gameObject.SetActive(false);
                 isTimerRunning = false;
             }
         }
         else
         {
-            // Stoppe le timer si on repasse au menu ou à l'écran de score
             isTimerRunning = false;
         }
     }
 
     private void StartTimer()
     {
-        if (clientManager != null && clientManager.currentOrder != null)
+        // 1) Temps du niveau de difficulté actuel (RecipeSelector)
+        if (RecipeSelector.Instance != null && RecipeSelector.Instance.CurrentLevel != null)
         {
-            // On récupère le temps alloué depuis la recette piochée
-            currentTime = clientManager.currentOrder.timeAllowed;
-            isTimerRunning = true;
-            UpdateTimerUI();
+            totalTime = RecipeSelector.Instance.CurrentLevel.timeAllowed;
         }
+        // 2) Sinon, temps de la commande du ClientManager
+        else if (clientManager != null && clientManager.currentOrder != null)
+        {
+            totalTime = clientManager.currentOrder.timeAllowed;
+        }
+        // 3) Sinon, temps par défaut
         else
         {
-            Debug.LogError("TimerManager : Impossible de lancer le timer, aucune commande trouvée !");
+            Debug.LogWarning("TimerManager : aucune recette trouvée, temps par défaut utilisé");
+            totalTime = defaultTime;
         }
+
+        currentTime = totalTime;
+        isTimerRunning = true;
+        if (timerBar != null) timerBar.gameObject.SetActive(true);
+        UpdateTimerUI();
     }
 
     private void Update()
     {
-        // L'Update tourne en boucle à chaque frame
-        if (isTimerRunning)
+        if (!isTimerRunning) return;
+
+        currentTime -= Time.deltaTime;
+
+        if (currentTime <= 0)
         {
-            // Time.deltaTime représente le temps écoulé depuis la dernière frame
-            currentTime -= Time.deltaTime;
-
-            if (currentTime <= 0)
-            {
-                currentTime = 0;
-                isTimerRunning = false;
-                Debug.Log("Temps écoulé ! Fin de la préparation.");
-
-                // Force le passage à l'étape suivante (Évaluation)
-                GameManager.Instance.ChangeState(GameManager.GameState.Score);
-            }
-
+            currentTime = 0;
+            isTimerRunning = false;
             UpdateTimerUI();
+            Debug.Log("Temps écoulé ! Fin de la préparation.");
+
+            if (GameManager.Instance != null)
+                GameManager.Instance.ChangeState(GameManager.GameState.Score);
+            return;
         }
+
+        UpdateTimerUI();
     }
 
     private void UpdateTimerUI()
     {
-        // Met à jour l'affichage seulement si un texte UI est assigné
         if (timerText != null)
         {
-            // Formate le temps restant en format "Minutes:Secondes" (ex: 01:30)
             int minutes = Mathf.FloorToInt(currentTime / 60);
             int seconds = Mathf.FloorToInt(currentTime % 60);
             timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds);
+        }
+
+        if (timerBar != null && totalTime > 0)
+        {
+            float ratio = currentTime / totalTime;
+            timerBar.fillAmount = ratio;
+            timerBar.color = barColor.Evaluate(ratio);
         }
     }
 }
