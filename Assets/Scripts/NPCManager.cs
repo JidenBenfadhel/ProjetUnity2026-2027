@@ -39,7 +39,7 @@ public class NPCManager : MonoBehaviour
 
             avatar =
                 avatar = await AvatarSdk.LoadFromLocalGameObjectAsync(
-                    "SampleLocalAvatar"
+                    "SatoruGojo"
                 );
 
             if (avatar == null)
