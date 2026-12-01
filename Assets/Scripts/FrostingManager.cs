@@ -38,8 +38,11 @@ public class FrostingManager : MonoBehaviour
                 MeshRenderer cakeRenderer = hit.collider.GetComponent<MeshRenderer>();
                 if (cakeRenderer != null)
                 {
-                    cakeRenderer.material.color = currentColor;
-                    Debug.Log("Glaçage appliqué ! Nouvelle couleur : " + currentColor);
+                    Color colorToApply = (ToolManager.Instance != null)
+                        ? ToolManager.Instance.currentFrostingColor
+                        : currentColor;
+
+                    cakeRenderer.material.color = colorToApply;
                 }
             }
         }

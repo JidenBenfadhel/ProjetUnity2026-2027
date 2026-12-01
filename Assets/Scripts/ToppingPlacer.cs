@@ -16,14 +16,37 @@ public class ToppingPlacer : MonoBehaviour
 
     private void Update()
     {
-        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Gateau) return;
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Gateau)
+        {
+            return;
+        }
 
-        // NOUVEAU : On s'arrête si l'outil actuel n'est pas la décoration
-        if (ToolManager.Instance != null && ToolManager.Instance.currentTool != ToolType.Decoration) return;
+        if (ToolManager.Instance != null && ToolManager.Instance.currentTool != ToolType.Decoration)
+        {
+            return;
+        }
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             PlaceTopping();
+        }
+        else if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            RemoveTopping();
+        }
+    }
+
+    private void RemoveTopping()
+    {
+        Vector2 mousePos = Mouse.current.position.ReadValue();
+        Ray ray = mainCamera.ScreenPointToRay(mousePos);
+
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            if (hit.collider.CompareTag("Topping"))
+            {
+                Destroy(hit.collider.gameObject);
+            }
         }
     }
 
