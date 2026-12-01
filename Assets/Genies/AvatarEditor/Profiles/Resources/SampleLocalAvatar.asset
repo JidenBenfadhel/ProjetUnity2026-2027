@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64192a8731a594adaa28da65ed68a013, type: 3}
+  m_Name: SampleLocalAvatar
+  m_EditorClassIdentifier: Genies.Avatars.Customization::Genies.Avatars.Customization.LocalAvatarData
+  equippedAssetIds:
+  - AvatarBase/recmDqoKYpEG1TQV
+  - AvatarEyes/recmE09FgV5eOQ4S
+  - AvatarBase/recpERQfeg5FzpFXV
+  - AvatarBase/receUQRHfoGpCHKc6
+  - AvatarBase/recwlFNYFv8mnGKN4
+  - WardrobeGear/recjkR2EEbjf0LHVY
+  serializedColors:
+    keys:
+    - gear-hairG
+    - unified-skin
+    - gear-hairBase
+    - gear-hairR
+    - gear-hairB
+    values:
+    - {r: 0.07450981, g: 0.07450981, b: 0.078431375, a: 1}
+    - {r: 0.76862746, g: 0.6431373, b: 0.54509807, a: 1}
+    - {r: 0.047058824, g: 0.047058824, b: 0.047058824, a: 1}
+    - {r: 0.0627451, g: 0.05882353, b: 0.0627451, a: 1}
+    - {r: 0, g: 0, b: 0, a: 1}
+  serializedBodyAttributes:
+    keys:
+    - LipFullness
+    - Waist
+    - WeightHeadNeck
+    - ShoulderSize
+    - WeightArms
+    - JawLength
+    - LipPositionVert
+    - WeightUpperTorso
+    - EyeSize
+    - EyeTilt
+    values:
+    - 0.10232854
+    - 0.094321966
+    - 0.4407475
+    - 0.2382747
+    - 0.09603751
+    - -0.61170435
+    - 0.012594342
+    - 0.15935004
+    - -0.49940765
+    - 0.033486962
+  serializedTattooIds:
+    keys: 
+    values: []
+  HeadshotTexture: {fileID: 2800000, guid: d4e85b10feffe9c4a9a8d00373ab32d3, type: 3}
+  HeadshotPath: Assets/Genies/AvatarEditor/Headshots\SampleLocalAvatar-headshot.png
