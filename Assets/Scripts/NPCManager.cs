@@ -34,7 +34,7 @@ public class NPCManager : MonoBehaviour
             Debug.Log("2 - Connexion confirmée.");
 
             avatar =
-                await AvatarSdk.LoadFromLocalAvatarDefinitionAsync(
+                avatar = await AvatarSdk.LoadFromLocalGameObjectAsync(
                     "SampleLocalAvatar"
                 );
 
@@ -43,6 +43,7 @@ public class NPCManager : MonoBehaviour
                 Debug.LogError("Avatar NULL !");
                 return;
             }
+            
 
             Debug.Log("3 - Avatar chargé !");
 
