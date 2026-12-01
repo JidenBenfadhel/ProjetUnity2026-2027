@@ -1,27 +1,69 @@
 
 using Genies.Sdk;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class NPCManager : MonoBehaviour
 {
     private ManagedAvatar avatar;
     private Transform avatarTransform;
+    private Animator avatarAnimator;
+
+    public enum CustomerState
+    {
+        Loading,
+        WalkingToCheckout,
+        WaitingForOrder,
+        WalkingToExit,
+        Finished
+    }
+
+    [Header("Customer Points")]
+    public Transform spawnPoint;
+    public Transform checkoutPoint;
+    public Transform exitPoint;
 
     [Header("Movement")]
     public float moveSpeed = 2.5f;
     public float rotationSpeed = 10f;
+    public float arrivalDistance = 0.1f;
 
     [Header("Avatar Settings")]
     public float avatarScale = 1.75f;
 
-    private Animator avatarAnimator;
+    [Tooltip("Noms des avatars disponibles dans Genies")]
+    public List<string> avatarNames = new List<string>()
+    {
+        "SatoruGojo",
+        "AlexHitchens"
+    };
+
+    public CustomerState currentState = CustomerState.Loading;
+
+    private bool isDisposed = false;
+
+    // Mémorise le dernier avatar sélectionné.
+    private static string lastSelectedAvatar = "";
 
     private async void Start()
     {
+        if (spawnPoint == null ||
+            checkoutPoint == null ||
+            exitPoint == null)
+        {
+            Debug.LogError("Il manque un point de déplacement !");
+            return;
+        }
+
+        if (avatarNames == null || avatarNames.Count == 0)
+        {
+            Debug.LogError("Aucun avatar configuré dans la liste !");
+            return;
+        }
+
         try
         {
-            Debug.Log("1 - Connexion Genies...");
+            Debug.Log("Connexion Genies...");
 
             if (!AvatarSdk.IsLoggedIn)
             {
@@ -35,52 +77,52 @@ public class NPCManager : MonoBehaviour
                 }
             }
 
-            Debug.Log("2 - Connexion confirmée.");
+            Debug.Log("Connexion confirmée.");
 
-            avatar =
-                avatar = await AvatarSdk.LoadFromLocalGameObjectAsync(
-                    "SatoruGojo"
-                );
+            // Sélection aléatoire sans répétition immédiate.
+            string selectedAvatar = SelectRandomAvatar();
+
+            Debug.Log("Avatar sélectionné : " + selectedAvatar);
+
+            avatar = await AvatarSdk.LoadFromLocalGameObjectAsync(
+                selectedAvatar
+            );
+
+            if (this == null)
+            {
+                if (avatar != null)
+                    avatar.Dispose();
+
+                return;
+            }
 
             if (avatar == null)
             {
                 Debug.LogError("Avatar NULL !");
                 return;
             }
-            
 
-            Debug.Log("3 - Avatar chargé !");
+            Debug.Log("Avatar chargé !");
 
             avatarTransform = avatar.Root.transform;
-            avatarTransform.localScale = Vector3.one * avatarScale;
+
+            // Taille identique pour tous les clients.
+            avatarTransform.localScale =
+                Vector3.one * avatarScale;
+
+            avatarTransform.position = spawnPoint.position;
+            avatarTransform.rotation = spawnPoint.rotation;
+
             avatarAnimator = avatar.Animator;
 
-            if (avatarAnimator != null)
-            {
-                avatarAnimator.SetFloat("Speed", 0f);
-                Debug.Log("Animator connecté au déplacement !");
-            }
-            else
+            if (avatarAnimator == null)
             {
                 Debug.LogError("Animator introuvable !");
             }
 
-            avatarTransform.position = Vector3.zero;
-            avatarTransform.rotation = Quaternion.identity;
+            currentState = CustomerState.WalkingToCheckout;
 
-            Debug.Log("Animator : " + avatar.Animator);
-            if (avatar.Animator != null)
-            {
-                Debug.Log("Animator Controller : " +
-                          avatar.Animator.runtimeAnimatorController);
-
-                foreach (var parameter in avatar.Animator.parameters)
-                {
-                    Debug.Log("Paramètre Animator : " +
-                              parameter.name + " / " + parameter.type);
-                }
-            }
-            Debug.Log("Déplacement activé !");
+            Debug.Log("Le client se dirige vers la caisse !");
         }
         catch (System.Exception e)
         {
@@ -88,65 +130,184 @@ public class NPCManager : MonoBehaviour
         }
     }
 
+    // Choisit un avatar différent du précédent.
+    private string SelectRandomAvatar()
+    {
+        List<string> availableAvatars = new List<string>();
+
+        foreach (string name in avatarNames)
+        {
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                if (name != lastSelectedAvatar)
+                {
+                    availableAvatars.Add(name);
+                }
+            }
+        }
+
+        // Si un seul avatar est configuré, on le sélectionne.
+        if (availableAvatars.Count == 0)
+        {
+            foreach (string name in avatarNames)
+            {
+                if (!string.IsNullOrWhiteSpace(name))
+                {
+                    availableAvatars.Add(name);
+                }
+            }
+        }
+
+        if (availableAvatars.Count == 0)
+            return null;
+
+        int randomIndex = Random.Range(0, availableAvatars.Count);
+
+        string selected = availableAvatars[randomIndex];
+
+        lastSelectedAvatar = selected;
+
+        return selected;
+    }
 
     private void Update()
     {
         if (avatarTransform == null)
             return;
 
-        if (Keyboard.current == null)
-            return;
-
-        float horizontal = 0f;
-        float vertical = 0f;
-
-        // Avancer / reculer
-        if (Keyboard.current.zKey.isPressed ||
-            Keyboard.current.upArrowKey.isPressed)
-            vertical += 1f;
-
-        if (Keyboard.current.sKey.isPressed ||
-            Keyboard.current.downArrowKey.isPressed)
-            vertical -= 1f;
-
-        // Gauche / droite
-        if (Keyboard.current.dKey.isPressed ||
-            Keyboard.current.rightArrowKey.isPressed)
-            horizontal += 1f;
-
-        if (Keyboard.current.qKey.isPressed ||
-            Keyboard.current.leftArrowKey.isPressed)
-            horizontal -= 1f;
-
-        Vector3 direction =
-            new Vector3(horizontal, 0f, vertical).normalized;
-
-        if (avatarAnimator != null)
+        switch (currentState)
         {
-            avatarAnimator.SetFloat("Speed", direction.magnitude * moveSpeed);
-        }
+            case CustomerState.WalkingToCheckout:
 
-        if (direction.magnitude > 0.01f)
-        {
-            avatarTransform.position +=
-                direction * moveSpeed * Time.deltaTime;
+                MoveTowardsPoint(checkoutPoint);
 
-            Quaternion targetRotation =
-                Quaternion.LookRotation(direction);
+                if (HasReachedPoint(checkoutPoint))
+                {
+                    currentState = CustomerState.WaitingForOrder;
 
-            avatarTransform.rotation =
-                Quaternion.Slerp(
-                    avatarTransform.rotation,
-                    targetRotation,
-                    rotationSpeed * Time.deltaTime
-                );
+                    SetAnimationSpeed(0f);
+
+                    Debug.Log("Le client attend sa commande.");
+                }
+
+                break;
+
+            case CustomerState.WaitingForOrder:
+
+                SetAnimationSpeed(0f);
+
+                break;
+
+            case CustomerState.WalkingToExit:
+
+                MoveTowardsPoint(exitPoint);
+
+                if (HasReachedPoint(exitPoint))
+                {
+                    currentState = CustomerState.Finished;
+
+                    SetAnimationSpeed(0f);
+
+                    Debug.Log("Le client quitte la boutique.");
+
+                    DisposeAvatar();
+                }
+
+                break;
         }
     }
 
+    private void MoveTowardsPoint(Transform target)
+    {
+        if (target == null)
+            return;
+
+        Vector3 direction =
+            target.position - avatarTransform.position;
+
+        direction.y = 0f;
+
+        if (direction.magnitude > arrivalDistance)
+        {
+            Vector3 movement = direction.normalized;
+
+            avatarTransform.position = Vector3.MoveTowards(
+                avatarTransform.position,
+                target.position,
+                moveSpeed * Time.deltaTime
+            );
+
+            Quaternion targetRotation =
+                Quaternion.LookRotation(movement);
+
+            avatarTransform.rotation = Quaternion.Slerp(
+                avatarTransform.rotation,
+                targetRotation,
+                rotationSpeed * Time.deltaTime
+            );
+
+            SetAnimationSpeed(moveSpeed);
+        }
+    }
+
+    private bool HasReachedPoint(Transform target)
+    {
+        if (target == null)
+            return false;
+
+        Vector3 currentPosition = avatarTransform.position;
+        Vector3 targetPosition = target.position;
+
+        currentPosition.y = 0f;
+        targetPosition.y = 0f;
+
+        return Vector3.Distance(
+            currentPosition,
+            targetPosition
+        ) <= arrivalDistance;
+    }
+
+    private void SetAnimationSpeed(float speed)
+    {
+        if (avatarAnimator != null)
+        {
+            avatarAnimator.SetFloat("Speed", speed);
+        }
+    }
+
+    // À appeler lorsque la commande du client est traitée.
+    public void CompleteOrder()
+    {
+        if (currentState != CustomerState.WaitingForOrder)
+        {
+            Debug.LogWarning(
+                "Le client n'est pas en attente de commande."
+            );
+
+            return;
+        }
+
+        Debug.Log("Commande terminée ! Le client part.");
+
+        currentState = CustomerState.WalkingToExit;
+    }
+
+    private void DisposeAvatar()
+    {
+        if (avatar != null && !isDisposed)
+        {
+            isDisposed = true;
+
+            avatar.Dispose();
+
+            avatar = null;
+            avatarTransform = null;
+            avatarAnimator = null;
+        }
+    }
 
     private void OnDestroy()
     {
-        if (avatar != null)
-            avatar.Dispose();
+        DisposeAvatar();
     }
 }
