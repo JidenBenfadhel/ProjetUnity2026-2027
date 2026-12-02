@@ -119,6 +119,11 @@ public class NPCManager : MonoBehaviour
             {
                 Debug.LogError("Animator introuvable !");
             }
+            else if (avatarAnimator.GetComponent<FootstepReceiver>() == null)
+            {
+                // Reçoit les Animation Events OnFootstep / OnLand des animations Walk et Run.
+                avatarAnimator.gameObject.AddComponent<FootstepReceiver>();
+            }
 
             currentState = CustomerState.WalkingToCheckout;
 
