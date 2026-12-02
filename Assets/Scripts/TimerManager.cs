@@ -26,6 +26,9 @@ public class TimerManager : MonoBehaviour
     private bool isTimerRunning = false;
     private ClientManager clientManager;
 
+    // Temps ecoule depuis le debut de la preparation (en secondes).
+    public float ElapsedTime => totalTime - currentTime;
+
     private void Awake()
     {
         clientManager = FindAnyObjectByType<ClientManager>();
@@ -58,6 +61,12 @@ public class TimerManager : MonoBehaviour
 
     private void HandleGameStateChanged(GameManager.GameState newState)
     {
+        // Fin de partie : on transmet le temps mis a l'ecran de score (UI-Score).
+        if (newState == GameManager.GameState.Score && totalTime > 0f)
+        {
+            ScoreData.SetTime(totalTime - currentTime, totalTime);
+        }
+
         Debug.Log("TimerManager : état = " + newState);
 
         if (newState == GameManager.GameState.Gateau)

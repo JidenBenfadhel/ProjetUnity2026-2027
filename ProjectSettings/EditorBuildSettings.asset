@@ -29,6 +29,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SceneToppingPlacer.unity
     guid: ef938cfee8fc80e43b2ec360c7705a4c
+  - enabled: 1
+    path: Assets/Scenes/UI-Score.unity
+    guid: 2a0056f06ad1aca439c73266142ec104
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: b4f6b1c631b15734481f2951ddf4e7bf, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
