@@ -41,12 +41,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void Start()
-    {
-        // État initial au lancement du jeu
-        ChangeState(GameState.Menu);
-    }
-
     public void SetGameMode(GameMode newMode)
     {
         CurrentMode = newMode;

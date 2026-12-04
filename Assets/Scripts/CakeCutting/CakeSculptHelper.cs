@@ -102,6 +102,9 @@ public static class CakeSculptHelper
         {
             piece.tag = "Cake";
             piece.layer = main.gameObject.layer;
+
+            // Faces remises dans le bon sens (éclairage correct du glaçage)
+            MeshOrientationRepair.FixOutwardNormals(piece);
         }
     }
 
