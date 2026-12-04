@@ -1,4 +1,4 @@
-﻿﻿using UnityEngine;
+﻿using UnityEngine;
 
 // Remet dans le bon sens les faces d'un morceau de gâteau (normales vers l'extérieur).
 //
@@ -8,11 +8,11 @@
 // la surface du morceau (test de parité) :
 //   - nombre pair   -> le rayon sort du volume : la normale pointe vers l'extérieur (correct)
 //   - nombre impair -> le rayon reste dans le volume : la normale pointe vers l'intérieur -> on retourne le triangle
-// Les rayons sont lancés avec le moteur physique (MeshCollider.Raycast), bien plus rapide
-// que de tester chaque triangle contre tous les autres.
+// Les rayons sont lancés avec le moteur physique (MeshCollider.Raycast, voir MeshRaycastUtils).
 public static class MeshOrientationRepair
 {
-    const int MaxCrossings = 64;
+    // Direction légèrement décalée pour éviter de passer pile sur une arête
+    static readonly Vector3 Jitter = new Vector3(0.0123f, 0.0071f, 0.0037f);
 
     // Retourne le nombre de triangles corrigés
     public static int FixOutwardNormals(GameObject piece)
@@ -33,41 +33,28 @@ public static class MeshOrientationRepair
         float size = mesh.bounds.size.magnitude * Mathf.Max(t.lossyScale.x, t.lossyScale.y, t.lossyScale.z);
         float step = size * 1e-4f;
         float maxDistance = size * 2f;
-        // Direction légèrement décalée pour éviter de passer pile sur une arête
-        Vector3 jitter = new Vector3(0.0123f, 0.0071f, 0.0037f);
-
-        bool previousBackfaces = Physics.queriesHitBackfaces;
-        Physics.queriesHitBackfaces = true; // un rayon parti de l'intérieur doit aussi toucher les faces
 
         int flipped = 0;
-        for (int i = 0; i < tris.Length; i += 3)
+        MeshRaycastUtils.WithBackfaces(() =>
         {
-            Vector3 a = t.TransformPoint(v[tris[i]]);
-            Vector3 b = t.TransformPoint(v[tris[i + 1]]);
-            Vector3 c = t.TransformPoint(v[tris[i + 2]]);
-            Vector3 normal = Vector3.Cross(b - a, c - a);
-            if (normal.sqrMagnitude < 1e-12f) continue; // triangle dégénéré
-            normal.Normalize();
-
-            Vector3 dir = (normal + jitter).normalized;
-            Ray ray = new Ray((a + b + c) / 3f + normal * step, dir);
-
-            int crossings = 0;
-            while (crossings < MaxCrossings && col.Raycast(ray, out RaycastHit hit, maxDistance))
+            for (int i = 0; i < tris.Length; i += 3)
             {
-                crossings++;
-                ray.origin = hit.point + dir * step; // on continue après la surface touchée
-            }
+                Vector3 a = t.TransformPoint(v[tris[i]]);
+                Vector3 b = t.TransformPoint(v[tris[i + 1]]);
+                Vector3 c = t.TransformPoint(v[tris[i + 2]]);
+                Vector3 normal = Vector3.Cross(b - a, c - a);
+                if (normal.sqrMagnitude < 1e-12f) continue; // triangle dégénéré
+                normal.Normalize();
 
-            if (crossings % 2 == 1)
-            {
-                result[i + 1] = tris[i + 2]; // on échange deux sommets : le triangle change de sens
-                result[i + 2] = tris[i + 1];
-                flipped++;
+                Ray ray = new Ray((a + b + c) / 3f + normal * step, (normal + Jitter).normalized);
+                if (MeshRaycastUtils.CountCrossings(col, ray, maxDistance, step) % 2 == 1)
+                {
+                    result[i + 1] = tris[i + 2]; // on échange deux sommets : le triangle change de sens
+                    result[i + 2] = tris[i + 1];
+                    flipped++;
+                }
             }
-        }
-
-        Physics.queriesHitBackfaces = previousBackfaces;
+        });
 
         if (flipped > 0)
         {

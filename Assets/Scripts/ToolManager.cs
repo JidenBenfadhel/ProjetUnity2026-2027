@@ -1,13 +1,19 @@
-using UnityEngine;
+Ôªøusing UnityEngine;
 
 // La liste de nos outils disponibles
 public enum ToolType { Glacage, Decoration, Sculptage, Aucun }
 
+// Outil actif dans la sc√®ne Travail (gla√ßage, d√©coration...).
+// Pattern Observer : OnDecorationSelected pr√©vient quand une d√©co est choisie dans l'inventaire
+// (les cases de l'inventaire s'en servent pour se mettre en surbrillance).
 public class ToolManager : MonoBehaviour
 {
     public static ToolManager Instance;
 
-    public ToolType currentTool = ToolType.Glacage; // GlaÁage par dÈfaut au lancement
+    // D√©co choisie dans l'inventaire (null = aucune)
+    public static event System.Action<GameObject> OnDecorationSelected;
+
+    public ToolType currentTool = ToolType.Glacage; // Gla√ßage par d√©faut au lancement
     public GameObject currentDecorationPrefab;
 
     private void Awake()
@@ -16,19 +22,36 @@ public class ToolManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    // AppelÈe par les boutons de fruits de ton coÈquipier
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public void SetTool(ToolType tool)
+    {
+        currentTool = tool;
+        if (tool != ToolType.Decoration && currentDecorationPrefab != null)
+            ClearDecoration();
+    }
+
+    // Appel√©e par les cases de l'inventaire
     public void SelectDecoration(GameObject prefab)
     {
         currentDecorationPrefab = prefab;
-        currentTool = ToolType.Decoration; // On passe automatiquement en mode DÈco
-        Debug.Log("Outil actuel : DÈcoration (" + prefab.name + ")");
+        currentTool = ToolType.Decoration; // On passe automatiquement en mode D√©co
+        OnDecorationSelected?.Invoke(prefab);
+        Debug.Log("Outil actuel : D√©coration (" + prefab.name + ")");
     }
 
-    // Tu pourras appeler cette fonction plus tard via un bouton "Spatule" dans l'UI
+    public void ClearDecoration()
+    {
+        currentDecorationPrefab = null;
+        OnDecorationSelected?.Invoke(null);
+    }
+
     public void SelectGlacage()
     {
-        currentTool = ToolType.Glacage;
-        currentDecorationPrefab = null;
-        Debug.Log("Outil actuel : GlaÁage");
+        SetTool(ToolType.Glacage);
+        Debug.Log("Outil actuel : Gla√ßage");
     }
 }

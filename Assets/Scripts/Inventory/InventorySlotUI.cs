@@ -1,18 +1,37 @@
-using UnityEngine;
+Ôªøusing UnityEngine;
 using UnityEngine.UI;
 
+// Une case de l'inventaire des d√©corations.
+// Pattern Observer : la case √©coute ToolManager.OnDecorationSelected pour se mettre en surbrillance
+// quand sa d√©co est s√©lectionn√©e.
 public class InventorySlotUI : MonoBehaviour
 {
     public Image iconDisplay; // Glisse ton ItemIcon ici dans l'inspecteur
-    private DecorationItem currentItem; // L'objet stockÈ dans cette case
 
-    // Fonction appelÈe par le Manager pour configurer la case
+    [Tooltip("Fond de la case (optionnel) : change de couleur quand la d√©co est s√©lectionn√©e")]
+    public Image background;
+    public Color normalColor = Color.white;
+    public Color selectedColor = new Color(1f, 0.72f, 0.8f, 1f);
+
+    private DecorationItem currentItem; // L'objet stock√© dans cette case
+
+    private void OnEnable()
+    {
+        ToolManager.OnDecorationSelected += HandleDecorationSelected;
+    }
+
+    private void OnDisable()
+    {
+        ToolManager.OnDecorationSelected -= HandleDecorationSelected;
+    }
+
+    // Fonction appel√©e par le Manager pour configurer la case
     public void Setup(DecorationItem itemData)
     {
-        // On demande ‡ Unity de vÈrifier d'o˘ vient le problËme
+        // On demande √† Unity de v√©rifier d'o√π vient le probl√®me
         if (itemData == null)
         {
-            Debug.LogError("Erreur : Un des ÈlÈments dans la liste 'All Decorations' du InventoryManager est vide (None) !");
+            Debug.LogError("Erreur : Un des √©l√©ments dans la liste 'All Decorations' du InventoryManager est vide (None) !");
             return;
         }
 
@@ -22,16 +41,21 @@ public class InventorySlotUI : MonoBehaviour
             return;
         }
 
-        // Si tout va bien, le code normal s'exÈcute
+        // Si tout va bien, le code normal s'ex√©cute
         currentItem = itemData;
         iconDisplay.sprite = itemData.icon;
         iconDisplay.color = Color.white;
+
+        GameObject selected = ToolManager.Instance != null ? ToolManager.Instance.currentDecorationPrefab : null;
+        HandleDecorationSelected(selected);
     }
 
-    // Fonction appelÈe quand on clique sur le bouton
+    // Fonction appel√©e quand on clique sur le bouton
     public void OnSlotClicked()
     {
-        // On vÈrifie d'abord que le modËle 3D existe bien dans le Scriptable Object[cite: 2]
+        if (currentItem == null) return;
+
+        // On v√©rifie d'abord que le mod√®le 3D existe bien dans le Scriptable Object
         if (currentItem.prefab3D != null)
         {
             // Au lieu de l'instancier, on le donne au ToolManager !
@@ -44,5 +68,12 @@ public class InventorySlotUI : MonoBehaviour
         {
             Debug.LogWarning("Attention : Le Prefab 3D de " + currentItem.itemName + " est vide !");
         }
+    }
+
+    private void HandleDecorationSelected(GameObject prefab)
+    {
+        if (background == null) return;
+        bool isMine = currentItem != null && prefab != null && prefab == currentItem.prefab3D;
+        background.color = isMine ? selectedColor : normalColor;
     }
 }

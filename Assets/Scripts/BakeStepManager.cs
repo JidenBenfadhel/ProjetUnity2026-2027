@@ -16,6 +16,9 @@ public class BakeStepManager : MonoBehaviour
     // Prévient les autres scripts quand l'étape change
     public static event System.Action<BakeStep> OnStepChanged;
 
+    // Prévient quand la préparation est terminée (le juge compare alors le gâteau à la recette)
+    public static event System.Action OnBakeFinished;
+
     [System.Serializable]
     public class StepInfo
     {
@@ -109,12 +112,9 @@ public class BakeStepManager : MonoBehaviour
         {
             switch (step)
             {
-                case BakeStep.Sculptage: ToolManager.Instance.currentTool = ToolType.Sculptage; break;
-                case BakeStep.Glacage: ToolManager.Instance.currentTool = ToolType.Glacage; break;
-                case BakeStep.Decoration:
-                    ToolManager.Instance.currentTool = ToolType.Aucun; // en attente du choix d'une déco
-                    ToolManager.Instance.currentDecorationPrefab = null;
-                    break;
+                case BakeStep.Sculptage: ToolManager.Instance.SetTool(ToolType.Sculptage); break;
+                case BakeStep.Glacage: ToolManager.Instance.SetTool(ToolType.Glacage); break;
+                case BakeStep.Decoration: ToolManager.Instance.SetTool(ToolType.Aucun); break; // en attente du choix d'une déco
             }
         }
 
@@ -141,7 +141,8 @@ public class BakeStepManager : MonoBehaviour
         if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Score)
             GameManager.Instance.ChangeState(GameManager.GameState.Score);
 
-        // TODO étape 7 : comparer le gâteau du joueur avec la recette -> ScoreData.SetScore(...)
+        // Le gâteau est jugé avant de quitter la scène (CakeJudge écoute cet événement)
+        OnBakeFinished?.Invoke();
 
         if (RecipeSelector.Instance != null)
             RecipeSelector.Instance.CompleteOrder(); // passe à la commande suivante (et au niveau suivant)

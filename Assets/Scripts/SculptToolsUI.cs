@@ -284,21 +284,21 @@ public class SculptToolsUI : MonoBehaviour
         switch (shape)
         {
             case QuickShape.Round:
-                return CakeSculptHelper.RoundByPlanes(cake, 0.46f);
+                return CakeSculptHelper.RoundByPlanes(cake, CakeShapeSettings.RoundRadiusRatio);
 
             case QuickShape.Hollow:
-                return CakeSculptHelper.CutCircleFromTop(cake, 0.2f, keepInside: false);
+                return CakeSculptHelper.CutCircleFromTop(cake, CakeShapeSettings.HollowRadiusRatio, keepInside: false);
 
             case QuickShape.Flatten:
             {
-                Vector3 point = t.TransformPoint(new Vector3(b.center.x, b.min.y + b.size.y * 0.5f, b.center.z));
+                Vector3 point = t.TransformPoint(new Vector3(b.center.x, b.min.y + b.size.y * CakeShapeSettings.FlattenHeightRatio, b.center.z));
                 return CakeSculptHelper.CutByPlane(cake, point, t.up);
             }
 
             case QuickShape.Slope:
             {
-                Vector3 point = t.TransformPoint(new Vector3(b.center.x, b.min.y + b.size.y * 0.6f, b.center.z));
-                Vector3 normal = t.TransformDirection(Quaternion.Euler(0f, 0f, -25f) * Vector3.up);
+                Vector3 point = t.TransformPoint(new Vector3(b.center.x, b.min.y + b.size.y * CakeShapeSettings.SlopeHeightRatio, b.center.z));
+                Vector3 normal = t.TransformDirection(CakeShapeSettings.SlopeNormal);
                 return CakeSculptHelper.CutByPlane(cake, point, normal);
             }
         }
