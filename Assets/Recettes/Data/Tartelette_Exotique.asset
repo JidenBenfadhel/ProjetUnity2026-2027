@@ -15,7 +15,7 @@ MonoBehaviour:
   recipeName: "Tartelette Exotique"
   recipeImage: {fileID: 21300000, guid: 5fe8fe1a2b519b74da93ef44c33dea9f, type: 3}
   timeAllowed: 240
-  expectedShape: 4
+  expectedShape: 3
   shapeDescription: "Base basse légèrement aplatie"
   expectedFrostingColor: {r: 0.98, g: 0.92, b: 0.62, a: 1}
   frostingColorName: "Jaune pâle"

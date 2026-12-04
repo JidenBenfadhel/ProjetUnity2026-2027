@@ -33,6 +33,8 @@ public class MeshSegmentDrawer : MonoBehaviour
     public float maxPlaneDistanceTolerance = 0.01f;
 
     private List<Vector3> chainPoints = new List<Vector3>();
+    // Nombre de points deja poses dans le trace en cours (utilise par SculptToolsUI)
+    public int PointCount => chainPoints.Count;
     private List<Vector3> chainNormals = new List<Vector3>();
     private List<GameObject> createdSegments = new List<GameObject>();
     private LineRenderer previewLine;

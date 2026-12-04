@@ -56,5 +56,4 @@ MonoBehaviour:
     recipes:
     - {fileID: 11400000, guid: 2dd7bf213f9a4b3ba8cbe0186d2c83a0, type: 2}
     - {fileID: 11400000, guid: decda0f8a2df432cb7d963a5542196a1, type: 2}
-    - {fileID: 11400000, guid: d79d90deb6c14bebb93c1b00fd8d0d75, type: 2}
   ordersPerLevel: 3

@@ -1,8 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public class MeshDeleter : MonoBehaviour
 {
+    // Pattern Observer : previent les abonnes apres chaque suppression de morceau
+    public static event System.Action OnPieceDeleted;
+
     [Header("Références")]
     [Tooltip("Script de dessin à désactiver lorsque le mode suppression est actif")]
     public MeshSegmentDrawer segmentDrawer;
@@ -81,6 +85,13 @@ public class MeshDeleter : MonoBehaviour
             return;
         }
 
+        // Pas de suppression a travers les boutons de l'interface
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        {
+            ResetHighlight();
+            return;
+        }
+
         Vector2 mousePosition = Mouse.current.position.ReadValue();
         Ray ray = Camera.main.ScreenPointToRay(mousePosition);
 
@@ -104,7 +115,17 @@ public class MeshDeleter : MonoBehaviour
                 if (Mouse.current.leftButton.wasPressedThisFrame)
                 {
                     ResetHighlight();
-                    Destroy(hitObject);
+                    // Le morceau principal (celui qu'on decoupe) n'est jamais detruit :
+                    // il prend la forme du plus gros morceau restant (voir CakeSculptHelper).
+                    UnifiedMeshSplitter splitter = hitObject.GetComponent<UnifiedMeshSplitter>();
+                    if (splitter != null) CakeSculptHelper.DeleteMain(splitter);
+                    else
+                    {
+                        UnifiedMeshSplitter.TrackedObjects.Remove(hitObject);
+                        hitObject.SetActive(false);
+                        Destroy(hitObject);
+                    }
+                    OnPieceDeleted?.Invoke();
                 }
                 return;
             }

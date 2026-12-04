@@ -31,6 +31,9 @@ public class NPCManager : MonoBehaviour
     [Header("Avatar Settings")]
     public float avatarScale = 1.75f;
 
+    [Tooltip("Nombre d'essais de connexion au service Genies")]
+    public int loginAttempts = 3;
+
     [Tooltip("Noms des avatars disponibles dans Genies")]
     public List<string> avatarNames = new List<string>()
     {
@@ -70,8 +73,20 @@ public class NPCManager : MonoBehaviour
 
             if (!AvatarSdk.IsLoggedIn)
             {
-                var (success, reason) =
-                    await AvatarSdk.StartLoginAnonymousAsync();
+                // Plusieurs essais : la connexion au service Genies echoue parfois.
+                bool success = false;
+                string reason = "";
+                for (int attempt = 1; attempt <= loginAttempts && !success; attempt++)
+                {
+                    (success, reason) = await AvatarSdk.StartLoginAnonymousAsync();
+                    if (this == null) return;
+                    if (!success && attempt < loginAttempts)
+                    {
+                        Debug.LogWarning("Connexion Genies impossible (essai " + attempt + "/" + loginAttempts + "), nouvel essai...");
+                        await System.Threading.Tasks.Task.Delay(2000);
+                        if (this == null) return;
+                    }
+                }
 
                 if (!success)
                 {

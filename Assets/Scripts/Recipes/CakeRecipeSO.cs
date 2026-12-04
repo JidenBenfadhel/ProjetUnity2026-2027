@@ -12,7 +12,6 @@ public class CakeRecipeSO : ScriptableObject
     {
         CylindreStandard, // gâteau rond classique
         CylindreCreux,    // cylindre avec un creux au centre
-        DemiSphere,       // dôme
         Vague,            // base sculptée en vague / colline
         BaseBasse         // base basse et aplatie (tartelette)
     }

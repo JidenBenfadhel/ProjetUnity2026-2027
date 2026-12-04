@@ -15,7 +15,7 @@ MonoBehaviour:
   recipeName: "Jardin Enchanté"
   recipeImage: {fileID: 21300000, guid: e443539fde1f4ab4bb641d0daa716f23, type: 3}
   timeAllowed: 480
-  expectedShape: 3
+  expectedShape: 2
   shapeDescription: "Base sculptée en vague / colline"
   expectedFrostingColor: {r: 0.7, g: 0.82, b: 0.55, a: 1}
   frostingColorName: "Vert pistache"

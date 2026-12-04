@@ -23,6 +23,9 @@ public class UnifiedMeshSplitter : MonoBehaviour
 
     public static readonly List<GameObject> TrackedObjects = new List<GameObject>();
 
+    // Pattern Observer : previent les abonnes apres chaque decoupe reussie (ex : historique Annuler)
+    public static event System.Action<UnifiedMeshSplitter> OnCutPerformed;
+
     private void Awake()
     {
         // Assigne aussi le layer "Cake" à l'objet principal au démarrage
@@ -770,6 +773,8 @@ public class UnifiedMeshSplitter : MonoBehaviour
         {
             TrackedObjects.Add(cutPieceObj);
         }
+
+        OnCutPerformed?.Invoke(this);
     }
 
     private void ShowDebugSolid(Mesh cuttingSolid, CutType cutType)
