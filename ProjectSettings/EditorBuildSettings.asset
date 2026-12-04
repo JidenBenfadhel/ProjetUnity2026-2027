@@ -35,6 +35,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Travail.unity
     guid: bb815ffa18c868f42aeffdc28e9c3eaf
+  - enabled: 1
+    path: Assets/Scenes/UI-Creation.unity
+    guid: 46978f0d0826383428ea7f8d84a24b7e
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: b4f6b1c631b15734481f2951ddf4e7bf, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

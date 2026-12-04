@@ -818,6 +818,7 @@ GameObject:
   - component: {fileID: 132567004}
   - component: {fileID: 132567003}
   - component: {fileID: 132567009}
+  - component: {fileID: 132567010}
   m_Layer: 0
   m_Name: BakeStepManager
   m_TagString: Untagged
@@ -857,6 +858,7 @@ MonoBehaviour:
   nextButton: {fileID: 1454059539}
   finishButton: {fileID: 1455880190}
   scoreSceneName: UI-Score
+  creationSceneName: UI-Creation
 --- !u!4 &132567004
 Transform:
   m_ObjectHideFlags: 0
@@ -886,6 +888,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CakeJudge
   cake: {fileID: 0}
   sampleResolution: 18
+--- !u!114 &132567010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 132567002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fb0e078dd744fd9be322359bbf8d51a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FreeModeTravail
+  disabledInFreeMode:
+  - {fileID: 54957362}
+  - {fileID: 54957361}
+  - {fileID: 1629082176}
+  hiddenInFreeMode:
+  - {fileID: 1855565878}
+  modeLabel: {fileID: 1533076050}
+  alignWith: {fileID: 47014022}
+  cakeRoot: {fileID: 1588416963}
 --- !u!1 &149027281
 GameObject:
   m_ObjectHideFlags: 0
@@ -8258,7 +8281,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1454059540
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8391,7 +8414,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1455880191
 MonoBehaviour:
   m_ObjectHideFlags: 0

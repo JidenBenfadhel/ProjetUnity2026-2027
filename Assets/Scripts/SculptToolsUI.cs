@@ -47,6 +47,10 @@ public class SculptToolsUI : MonoBehaviour
 
     public Tool CurrentTool { get; private set; } = Tool.None;
 
+    // Pattern Observer : prévient (ex : les sons) d'une découpe faite par le joueur ou d'une forme rapide
+    public static event System.Action OnFreeCut;
+    public static event System.Action<QuickShape> OnQuickShapeApplied;
+
     const string MsgNone = "Choisis une forme rapide, puis personnalise-la avec les outils libres";
     const string MsgDraw = "Forme libre : clique des points sur le dessus, puis reclique sur le 1er point";
     const string MsgCut = "Trancher : clique 2 points sur une face, le gâteau est coupé en ligne droite";
@@ -92,6 +96,7 @@ public class SculptToolsUI : MonoBehaviour
     {
         if (splitter != cake || applyingQuickShape) return;
         RecordHistory();
+        OnFreeCut?.Invoke();
 
         // Découpe faite avec un outil libre : le joueur choisit ensuite le morceau à enlever.
         // (attendre une image : le clic qui vient de fermer le tracé ne doit pas supprimer un morceau)
@@ -234,7 +239,11 @@ public class SculptToolsUI : MonoBehaviour
         bool changed = DoQuickShape(shape);
         applyingQuickShape = false;
 
-        if (changed) RecordHistory();
+        if (changed)
+        {
+            RecordHistory();
+            OnQuickShapeApplied?.Invoke(shape);
+        }
         else ShowMessage("Impossible ici : essaie Annuler ou Recommencer");
     }
 

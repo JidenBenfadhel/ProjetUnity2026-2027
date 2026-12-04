@@ -36,6 +36,7 @@ public class CakeJudge : MonoBehaviour
 
     private void Judge()
     {
+        if (GameManager.IsFreeMode) return; // mode Libre : pas de recette, pas de note
         CakeRecipeSO recipe = RecipeSelector.Instance != null ? RecipeSelector.Instance.CurrentRecipe : null;
         if (recipe == null)
         {

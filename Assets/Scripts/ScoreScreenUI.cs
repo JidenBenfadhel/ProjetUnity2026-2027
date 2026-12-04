@@ -54,6 +54,9 @@ public class ScoreScreenUI : MonoBehaviour
     [Tooltip("Laisser vide pour quitter le jeu (comme le menu). Sinon, nom de la scène à charger.")]
     public string quitSceneName = "";
 
+    // Pattern Observer : prévient (ex : les sons) du résultat affiché (vrai = gagné)
+    public static event System.Action<bool> OnResultShown;
+
     private void Start()
     {
         Refresh();
@@ -83,6 +86,7 @@ public class ScoreScreenUI : MonoBehaviour
         similarity = Mathf.Clamp(similarity, 0f, 100f);
         int starCount = GetStarCount(similarity);
         bool won = similarity >= winThreshold;
+        OnResultShown?.Invoke(won);
 
         if (resultText != null)
         {

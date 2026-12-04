@@ -48,6 +48,8 @@ public class BakeStepManager : MonoBehaviour
 
     [Header("Fin de partie")]
     public string scoreSceneName = "UI-Score";
+    [Tooltip("Scène de fin du mode Libre (présentation de la création)")]
+    public string creationSceneName = "UI-Creation";
 
     public BakeStep CurrentStep { get; private set; } = BakeStep.Sculptage;
     public bool IsFinished { get; private set; }
@@ -144,8 +146,16 @@ public class BakeStepManager : MonoBehaviour
         if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Score)
             GameManager.Instance.ChangeState(GameManager.GameState.Score);
 
-        // Le gâteau est jugé avant de quitter la scène (CakeJudge écoute cet événement)
+        // Prévient les autres scripts avant de quitter la scène :
+        //  - Challenge : CakeJudge compare le gâteau à la recette
+        //  - Libre     : FreeModeTravail garde le gâteau pour la scène de présentation
         OnBakeFinished?.Invoke();
+
+        if (GameManager.IsFreeMode)
+        {
+            SceneManager.LoadScene(creationSceneName);
+            return;
+        }
 
         if (RecipeSelector.Instance != null)
             RecipeSelector.Instance.CompleteOrder(); // passe à la commande suivante (et au niveau suivant)

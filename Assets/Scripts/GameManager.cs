@@ -12,6 +12,9 @@ public class GameManager : MonoBehaviour
     public enum GameState { Menu, Client, Gateau, Score }
 
     public GameMode CurrentMode { get; private set; }
+
+    // Raccourci : vrai si le joueur est en mode Libre (création sans chrono ni recette)
+    public static bool IsFreeMode => Instance != null && Instance.CurrentMode == GameMode.Libre;
     public GameState CurrentState { get; private set; }
 
     // Événements (Actions) pour prévenir automatiquement les autres scripts d'un changement

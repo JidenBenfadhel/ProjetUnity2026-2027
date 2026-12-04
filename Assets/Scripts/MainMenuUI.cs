@@ -46,7 +46,8 @@ public class MainMenuUI : MonoBehaviour
         if (GameManager.Instance != null)
         {
             GameManager.Instance.SetGameMode(GameManager.GameMode.Libre);
-            GameManager.Instance.ChangeState(GameManager.GameState.Client);
+            // Pas de boutique en mode Libre : on passe directement à la préparation du gâteau
+            GameManager.Instance.ChangeState(GameManager.GameState.Gateau);
         }
 
         if (!string.IsNullOrEmpty(freeSceneName))
