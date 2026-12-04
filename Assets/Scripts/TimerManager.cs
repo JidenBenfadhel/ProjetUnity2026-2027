@@ -46,7 +46,12 @@ public class TimerManager : MonoBehaviour
 
     private void Start()
     {
-        if (startOnSceneLoad)
+        // Cas normal : on arrive de la Boutique, le jeu est deja en etat "Gateau".
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameManager.GameState.Gateau)
+        {
+            HandleGameStateChanged(GameManager.GameState.Gateau);
+        }
+        else if (startOnSceneLoad)
         {
             Debug.Log("TimerManager : démarrage automatique (Start On Scene Load)");
             StartTimer();
@@ -90,10 +95,11 @@ public class TimerManager : MonoBehaviour
 
     private void StartTimer()
     {
-        // 1) Temps du niveau de difficulté actuel (RecipeSelector)
-        if (RecipeSelector.Instance != null && RecipeSelector.Instance.CurrentLevel != null)
+        // 1) Temps de la recette actuelle (ou de son niveau) via le RecipeSelector
+        if (RecipeSelector.Instance != null && RecipeSelector.Instance.GetOrPickRecipe() != null
+            && RecipeSelector.Instance.CurrentTimeAllowed > 0f)
         {
-            totalTime = RecipeSelector.Instance.CurrentLevel.timeAllowed;
+            totalTime = RecipeSelector.Instance.CurrentTimeAllowed;
         }
         // 2) Sinon, temps de la commande du ClientManager
         else if (clientManager != null && clientManager.currentOrder != null)
@@ -146,7 +152,19 @@ public class TimerManager : MonoBehaviour
         if (timerBar != null && totalTime > 0)
         {
             float ratio = currentTime / totalTime;
-            timerBar.fillAmount = ratio;
+            if (timerBar.type == Image.Type.Filled)
+            {
+                timerBar.fillAmount = ratio;
+            }
+            else
+            {
+                // Barre arrondie (Sliced) : on reduit sa largeur au lieu de la rogner.
+                RectTransform rt = timerBar.rectTransform;
+                rt.anchorMin = new Vector2(0f, 0f);
+                rt.anchorMax = new Vector2(ratio, 1f);
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+            }
             timerBar.color = barColor.Evaluate(ratio);
         }
     }

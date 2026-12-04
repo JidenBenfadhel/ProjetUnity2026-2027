@@ -14,17 +14,16 @@ public class PauseScreenUI : MonoBehaviour
     private void Awake()
     {
         // Deux EventSystem en même temps = avertissements et clics qui marchent mal.
-        // Si la scène de jeu en a déjà un, on désactive celui de la pause.
+        // L'EventSystem de la pause est désactivé dans la scène : on ne l'allume
+        // que si le jeu en dessous n'en a pas déjà un.
         if (ownEventSystem == null) return;
 
+        bool otherExists = false;
         foreach (EventSystem es in FindObjectsByType<EventSystem>(FindObjectsSortMode.None))
         {
-            if (es.gameObject.scene != gameObject.scene)
-            {
-                ownEventSystem.SetActive(false);
-                break;
-            }
+            if (es.gameObject.scene != gameObject.scene) { otherExists = true; break; }
         }
+        ownEventSystem.SetActive(!otherExists);
     }
 
     private void Start()

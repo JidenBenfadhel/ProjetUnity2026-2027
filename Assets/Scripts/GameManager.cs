@@ -18,6 +18,14 @@ public class GameManager : MonoBehaviour
     public static event Action<GameState> OnGameStateChanged;
     public static event Action<GameMode> OnGameModeChanged;
 
+    // Cree automatiquement au lancement du jeu s'il n'est dans aucune scene.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void CreateInstance()
+    {
+        if (Instance != null) return;
+        new GameObject("GameManager").AddComponent<GameManager>();
+    }
+
     private void Awake()
     {
         // Configuration du Singleton
@@ -29,7 +37,7 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            Destroy(gameObject); // Évite d'avoir des clones si on retourne au menu
+            Destroy(this); // seulement ce composant (pas les autres scripts du meme objet). Évite d'avoir des clones si on retourne au menu
         }
     }
 

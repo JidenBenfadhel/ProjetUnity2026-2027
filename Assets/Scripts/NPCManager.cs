@@ -40,6 +40,9 @@ public class NPCManager : MonoBehaviour
 
     public CustomerState currentState = CustomerState.Loading;
 
+    // Prevenu quand le client arrive au comptoir (affiche la commande dans la Boutique).
+    public static event System.Action<NPCManager> OnCustomerArrived;
+
     private bool isDisposed = false;
 
     // Mémorise le dernier avatar sélectionné.
@@ -193,6 +196,8 @@ public class NPCManager : MonoBehaviour
                     SetAnimationSpeed(0f);
 
                     Debug.Log("Le client attend sa commande.");
+
+                    OnCustomerArrived?.Invoke(this);
                 }
 
                 break;

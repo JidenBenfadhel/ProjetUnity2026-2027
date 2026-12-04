@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // La liste de nos outils disponibles
-public enum ToolType { Glacage, Decoration }
+public enum ToolType { Glacage, Decoration, Sculptage, Aucun }
 
 public class ToolManager : MonoBehaviour
 {

@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 4945525331392668848}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.36615, y: 1.44025, z: -0.78323}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -48,13 +48,13 @@ MonoBehaviour:
   - levelName: Facile
     timeAllowed: 240
     recipes:
-    - {fileID: 21300000, guid: 63536237279a5ad4a857dd42fe727141, type: 3}
-    - {fileID: 21300000, guid: f0d0b68879f94134f842418093e41e5f, type: 3}
-    - {fileID: 21300000, guid: 5fe8fe1a2b519b74da93ef44c33dea9f, type: 3}
+    - {fileID: 11400000, guid: 56ada8c8075e4597803125071b1a9acc, type: 2}
+    - {fileID: 11400000, guid: c49da83bb2064241bfbf58ffe6fd27a0, type: 2}
+    - {fileID: 11400000, guid: 0bffc6a78323475597ffa903d9442ca4, type: 2}
   - levelName: Moyen
     timeAllowed: 480
     recipes:
-    - {fileID: 21300000, guid: e608c57669e27714b8c76d17028ed88c, type: 3}
-    - {fileID: 21300000, guid: e443539fde1f4ab4bb641d0daa716f23, type: 3}
-    - {fileID: 21300000, guid: 08d889a2a65bbea4d8d2b20d0aa417dd, type: 3}
+    - {fileID: 11400000, guid: 2dd7bf213f9a4b3ba8cbe0186d2c83a0, type: 2}
+    - {fileID: 11400000, guid: decda0f8a2df432cb7d963a5542196a1, type: 2}
+    - {fileID: 11400000, guid: d79d90deb6c14bebb93c1b00fd8d0d75, type: 2}
   ordersPerLevel: 3

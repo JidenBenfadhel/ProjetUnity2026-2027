@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72e89fda3d128e741ab9e7935a6a2d6c, type: 3}
+  m_Name: Jardin_Enchante
+  m_EditorClassIdentifier: Assembly-CSharp::CakeRecipeSO
+  recipeName: "Jardin Enchanté"
+  recipeImage: {fileID: 21300000, guid: e443539fde1f4ab4bb641d0daa716f23, type: 3}
+  timeAllowed: 480
+  expectedShape: 3
+  shapeDescription: "Base sculptée en vague / colline"
+  expectedFrostingColor: {r: 0.7, g: 0.82, b: 0.55, a: 1}
+  frostingColorName: "Vert pistache"
+  requiredToppings:
+  - {fileID: 11400000, guid: ca13d2af9a78af54f8a257b44d16a73f, type: 2}
+  - {fileID: 11400000, guid: 6564927a749611e4fb3bb6b2a4cd1121, type: 2}
+  - {fileID: 11400000, guid: 95d53a19d3994a34289ae9d036d6cffb, type: 2}
+  - {fileID: 11400000, guid: 5a729331dcc35f44385641164542a5c7, type: 2}
+  decorationDescription: "Mélange de roses, papillons et kiwi le long de la montée de la vague"

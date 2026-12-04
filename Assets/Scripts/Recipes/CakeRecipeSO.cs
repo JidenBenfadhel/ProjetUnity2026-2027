@@ -1,28 +1,47 @@
-using UnityEngine;
+﻿using UnityEngine;
 using System.Collections.Generic;
 
-// Ajoute un bouton dans le menu clic droit d'Unity
-[CreateAssetMenu(fileName = "NewCakeRecipe", menuName = "P�tisserie/Nouvelle Recette", order = 1)]
+// Une recette de gâteau : l'image affichée au joueur + ce qui est attendu
+// (forme, glaçage, décorations). Sert aussi à l'algorithme de comparaison.
+// Clic droit dans le dossier Project > Create > Pâtisserie > Nouvelle Recette
+[CreateAssetMenu(fileName = "NewCakeRecipe", menuName = "Pâtisserie/Nouvelle Recette", order = 1)]
 public class CakeRecipeSO : ScriptableObject
 {
-    // L'enum d�finit les formes de base possibles pour le sculptage
-    public enum CakeShape { Rond, Carre, Coeur, Etoile }
+    // Formes possibles pour l'étape de sculptage
+    public enum CakeShape
+    {
+        CylindreStandard, // gâteau rond classique
+        CylindreCreux,    // cylindre avec un creux au centre
+        DemiSphere,       // dôme
+        Vague,            // base sculptée en vague / colline
+        BaseBasse         // base basse et aplatie (tartelette)
+    }
 
-    [Tooltip("Temps accord� en mode Challenge (en secondes)")]
-    public float timeAllowed = 120f;
+    [Header("Infos")]
+    public string recipeName;
 
-    [Header("Exigences du Client")]
-    public CakeShape expectedShape = CakeShape.Rond;
-
-    [Tooltip("La couleur du gla�age attendue")]
-    public Color expectedFrostingColor = Color.white;
-
-    [Header("D�corations (Toppings)")]
-    [Tooltip("Liste des d�corations qui doivent obligatoirement �tre sur le g�teau")]
-    
-    public List<GameObject> requiredToppings;
-
-    [Header("UI - Interface")]
-    [Tooltip("")] // L'image qui s'affichera dans le HUD ou dans la bulle du client
+    [Tooltip("Fiche recette affichée à l'écran (Boutique + miniature dans Travail)")]
     public Sprite recipeImage;
+
+    [Tooltip("Temps accordé en mode Challenge (en secondes)")]
+    public float timeAllowed = 240f;
+
+    [Header("Sculptage")]
+    public CakeShape expectedShape = CakeShape.CylindreStandard;
+    public string shapeDescription;
+
+    [Header("Glaçage")]
+    [Tooltip("La couleur du glaçage attendue")]
+    public Color expectedFrostingColor = Color.white;
+    public string frostingColorName;
+
+    [Header("Décorations")]
+    [Tooltip("Décorations attendues sur le gâteau")]
+    public List<DecorationItem> requiredToppings = new List<DecorationItem>();
+
+    [TextArea]
+    public string decorationDescription;
+
+    // Nom à afficher (nom du fichier si le nom n'est pas rempli)
+    public string DisplayName => string.IsNullOrEmpty(recipeName) ? name : recipeName;
 }

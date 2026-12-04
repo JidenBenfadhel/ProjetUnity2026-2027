@@ -31,7 +31,7 @@ public class RecipeViewer : MonoBehaviour
         }
         else
         {
-            // Pas de RecipeSelector dans la scène : on utilise l'image mise à la main
+            // Pas de RecipeSelector : on utilise l'image mise à la main
             SetRecipe(recipeSprite);
         }
         HideRecipe();
@@ -42,11 +42,17 @@ public class RecipeViewer : MonoBehaviour
 
     private void Update()
     {
-        // Nouvel Input System
         if (Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)
             ToggleRecipe();
     }
+
     // Change la recette affichée (miniature + grand format)
+    public void SetRecipe(CakeRecipeSO recipe)
+    {
+        if (recipe != null && recipe.recipeImage != null)
+            SetRecipe(recipe.recipeImage);
+    }
+
     public void SetRecipe(Sprite sprite)
     {
         recipeSprite = sprite;

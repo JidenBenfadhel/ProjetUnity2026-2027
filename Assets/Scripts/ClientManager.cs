@@ -33,6 +33,13 @@ public class ClientManager : MonoBehaviour
 
     public void GenerateNewOrder()
     {
+        // Si le RecipeSelector existe (cas normal du jeu), c'est lui qui choisit la recette
+        if (RecipeSelector.Instance != null)
+        {
+            currentOrder = RecipeSelector.Instance.PickNewRecipe();
+            return;
+        }
+
         if (allRecipes == null || allRecipes.Count == 0)
         {
             Debug.LogWarning("Attention : Aucune recette n'a été ajoutée dans la liste du ClientManager !");
