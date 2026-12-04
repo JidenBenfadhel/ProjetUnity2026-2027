@@ -28,10 +28,12 @@ public static class CakeEvaluator
     const float DecorationWeight = 0.3f;
 
     // Tolérances (laxisme)
-    const float IoUZero = 0.35f;   // IoU en dessous duquel la forme vaut 0
-    const float IoUFull = 0.85f;   // IoU à partir duquel la forme vaut 100
-    const float DeltaEFull = 12f;  // écart de couleur considéré comme identique
-    const float DeltaEZero = 60f;  // écart de couleur considéré comme totalement différent
+    const float IoUZero = 0.55f;   // IoU en dessous duquel la forme vaut 0
+    const float IoUFull = 0.95f;   // IoU à partir duquel la forme vaut 100
+    const float DeltaEFull = 5f;   // écart de couleur considéré comme identique
+    const float DeltaEZero = 30f;  // écart de couleur considéré comme totalement différent
+    const float RecallWeight = 0.6f;    // décos demandées présentes
+    const float PrecisionWeight = 0.4f; // décos posées qui font partie de la recette
 
     public static Result Evaluate(CakeRecipeSO recipe, float shapeIoU, Color? frosting, IReadOnlyDictionary<GameObject, int> placedToppings)
     {
@@ -159,7 +161,7 @@ public static class CakeEvaluator
             if (required.Contains(pair.Key)) correctPlaced += pair.Value;
         float precision = (float)correctPlaced / totalPlaced;
 
-        return Mathf.Clamp01(0.8f * recall + 0.2f * precision);
+        return Mathf.Clamp01(RecallWeight * recall + PrecisionWeight * precision);
     }
 
     // ======================= OUTILS =======================

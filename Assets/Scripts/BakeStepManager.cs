@@ -41,8 +41,10 @@ public class BakeStepManager : MonoBehaviour
     public TextMeshProUGUI stepText;
     [Tooltip("Texte de la consigne en bas de l'écran")]
     public TextMeshProUGUI instructionText;
-    [Tooltip("Texte du bouton Next Step / Finish")]
-    public TextMeshProUGUI nextButtonText;
+    [Tooltip("Bouton Next Step (caché à la dernière étape)")]
+    public GameObject nextButton;
+    [Tooltip("Bouton Finish (affiché seulement à la dernière étape)")]
+    public GameObject finishButton;
 
     [Header("Fin de partie")]
     public string scoreSceneName = "UI-Score";
@@ -124,8 +126,9 @@ public class BakeStepManager : MonoBehaviour
             stepText.text = "Étape " + (index + 1) + "/" + steps.Length + " · " + info.title;
         if (instructionText != null && info != null)
             instructionText.text = info.instruction;
-        if (nextButtonText != null)
-            nextButtonText.text = step == BakeStep.Decoration ? "Finish" : "Next Step";
+        bool lastStep = step == BakeStep.Decoration;
+        if (nextButton != null) nextButton.SetActive(!lastStep);
+        if (finishButton != null) finishButton.SetActive(lastStep);
 
         OnStepChanged?.Invoke(step);
         Debug.Log("BakeStepManager : étape " + info?.title);

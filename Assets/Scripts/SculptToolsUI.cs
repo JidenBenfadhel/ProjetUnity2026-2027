@@ -1,4 +1,4 @@
-﻿﻿using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,17 +8,18 @@ using TMPro;
 
 // Panneau d'outils de l'étape Sculptage (scène Travail).
 //
-// FORMES RAPIDES (un clic) : Rond, Creuser, Aplatir, Pente
-// OUTILS LIBRES (système de découpe de l'équipe) :
-//   - Forme libre : clics sur le dessus du gâteau, on referme sur le 1er point -> emporte-pièce
-//                   (uniquement sur le gâteau de départ : c'est une limite du système de découpe)
-//   - Trancher    : 2 points sur une même face -> coupe en ligne droite (marche tout le temps)
-//   - Supprimer   : clic sur un morceau
+// 1) FORMES RAPIDES (un clic) : Rond, Creuser, Aplatir, Pente -> une base propre
+// 2) OUTILS LIBRES pour personnaliser cette base (système de découpe de l'équipe) :
+//   - Forme libre (emporte-pièce) : on clique un contour sur le dessus du gâteau et on le referme
+//                                    sur le 1er point -> la forme dessinée est découpée sur toute la hauteur
+//   - Trancher (couteau)           : 2 points sur une face -> coupe en ligne droite à travers tout le gâteau
+//   Après une découpe, on clique sur le morceau à enlever (ou on choisit un outil pour tout garder).
+//   - Supprimer : clic sur un morceau
 // + Annuler (revient en arrière) et Recommencer (gâteau neuf)
 //
-// Pattern Observer : l'historique "Annuler" est mis à jour quand le système de découpe
-// (UnifiedMeshSplitter.OnCutPerformed) ou la suppression (MeshDeleter.OnPieceDeleted) préviennent
-// d'un changement, au lieu de vérifier le gâteau à chaque image.
+// Pattern Observer : l'historique "Annuler" et l'enchaînement des outils réagissent aux événements
+// du système de découpe (UnifiedMeshSplitter.OnCutPerformed) et de la suppression (MeshDeleter.OnPieceDeleted),
+// au lieu de vérifier le gâteau à chaque image.
 public class SculptToolsUI : MonoBehaviour
 {
     public enum Tool { None, Draw, Cut, Delete }
@@ -46,39 +47,30 @@ public class SculptToolsUI : MonoBehaviour
 
     public Tool CurrentTool { get; private set; } = Tool.None;
 
-    const string MsgNone = "Choisis une forme rapide, ou un outil libre pour sculpter toi-même";
-    const string MsgDraw = "Clique des points sur le dessus du gâteau, puis reclique sur le 1er point pour découper";
-    const string MsgCut = "Clique 2 points sur une même face : le gâteau est tranché en ligne droite";
+    const string MsgNone = "Choisis une forme rapide, puis personnalise-la avec les outils libres";
+    const string MsgDraw = "Forme libre : clique des points sur le dessus, puis reclique sur le 1er point";
+    const string MsgCut = "Trancher : clique 2 points sur une face, le gâteau est coupé en ligne droite";
     const string MsgDelete = "Clique sur le morceau à enlever (il devient jaune)";
+    const string MsgPickPiece = "Coupé ! Clique sur le morceau à enlever, ou choisis un outil pour tout garder";
 
-    // Formes rapides appliquées depuis le dernier "Recommencer" (pour pouvoir les refaire après "Creuser")
-    private List<QuickShape> quickShapes = new List<QuickShape>();
-    // Vrai dès qu'un outil libre a modifié le gâteau
-    private bool freeEdited = false;
-
-    private class Snapshot
-    {
-        public CakeSculptHelper.CakeState state;
-        public List<QuickShape> quickShapes;
-        public bool freeEdited;
-    }
-    private readonly List<Snapshot> history = new List<Snapshot>();
-    private Snapshot last;
+    private readonly List<CakeSculptHelper.CakeState> history = new List<CakeSculptHelper.CakeState>();
+    private CakeSculptHelper.CakeState last;
     private Coroutine messageRoutine;
     private bool applyingQuickShape = false; // une forme rapide = plusieurs découpes = 1 seule étape d'annulation
+    private Tool resumeTool = Tool.None;     // outil à reprendre après avoir enlevé le morceau découpé
 
     private void OnEnable()
     {
         UnifiedMeshSplitter.OnCutPerformed += HandleCutPerformed;
-        MeshDeleter.OnPieceDeleted += HandleCakeModified;
+        MeshDeleter.OnPieceDeleted += HandlePieceDeleted;
         SetTool(Tool.None);
-        if (cake != null) last = TakeSnapshot();
+        if (cake != null) last = CakeSculptHelper.Capture(cake);
     }
 
     private void OnDisable()
     {
         UnifiedMeshSplitter.OnCutPerformed -= HandleCutPerformed;
-        MeshDeleter.OnPieceDeleted -= HandleCakeModified;
+        MeshDeleter.OnPieceDeleted -= HandlePieceDeleted;
 
         // On quitte l'étape Sculptage : plus aucun outil actif, le gâteau est prêt pour la suite
         SetTool(Tool.None);
@@ -87,9 +79,10 @@ public class SculptToolsUI : MonoBehaviour
 
     private void Update()
     {
-        // Trancher : on peut couper N'IMPORTE QUEL morceau. Quand la souris survole un morceau
-        // (et qu'aucun tracé n'est commencé), il devient le morceau "principal" découpable.
-        if (cake != null && CurrentTool == Tool.Cut && drawer != null && drawer.PointCount == 0)
+        // On peut découper N'IMPORTE QUEL morceau : quand la souris le survole (et qu'aucun tracé
+        // n'est commencé), il devient le morceau "principal", le seul que le système sait découper.
+        bool cuttingTool = CurrentTool == Tool.Draw || CurrentTool == Tool.Cut;
+        if (cake != null && cuttingTool && drawer != null && drawer.PointCount == 0)
             MakeHoveredPieceCuttable();
     }
 
@@ -97,24 +90,37 @@ public class SculptToolsUI : MonoBehaviour
 
     private void HandleCutPerformed(UnifiedMeshSplitter splitter)
     {
-        if (splitter != cake) return;
-        HandleCakeModified();
-    }
-
-    private void HandleCakeModified()
-    {
-        if (cake == null || applyingQuickShape) return;
-
-        bool byFreeTool = CurrentTool != Tool.None;
-        if (byFreeTool) freeEdited = true;
+        if (splitter != cake || applyingQuickShape) return;
         RecordHistory();
 
-        // Forme libre réussie : elle ne peut pas être refaite sur un gâteau déjà découpé
-        if (CurrentTool == Tool.Draw)
+        // Découpe faite avec un outil libre : le joueur choisit ensuite le morceau à enlever.
+        // (attendre une image : le clic qui vient de fermer le tracé ne doit pas supprimer un morceau)
+        if (CurrentTool == Tool.Draw || CurrentTool == Tool.Cut)
         {
-            SetTool(Tool.None);
-            ShowMessage("Découpé ! Enlève le morceau en trop avec « Supprimer un morceau »");
+            resumeTool = CurrentTool;
+            StartCoroutine(SetToolNextFrame(Tool.Delete, MsgPickPiece));
         }
+    }
+
+    private void HandlePieceDeleted()
+    {
+        if (cake == null) return;
+        RecordHistory();
+
+        // Morceau enlevé après une découpe : on reprend l'outil d'avant pour continuer à sculpter
+        if (resumeTool != Tool.None)
+        {
+            Tool tool = resumeTool;
+            resumeTool = Tool.None;
+            StartCoroutine(SetToolNextFrame(tool, null));
+        }
+    }
+
+    private IEnumerator SetToolNextFrame(Tool tool, string message)
+    {
+        yield return null;
+        SetTool(tool);
+        if (message != null) ShowMessage(message);
     }
 
     // Mémorise l'état précédent pour "Annuler", puis l'état actuel
@@ -125,17 +131,7 @@ public class SculptToolsUI : MonoBehaviour
             history.Add(last);
             if (history.Count > maxUndo) history.RemoveAt(0);
         }
-        last = TakeSnapshot();
-    }
-
-    private Snapshot TakeSnapshot(CakeSculptHelper.CakeState state = null)
-    {
-        return new Snapshot
-        {
-            state = state ?? CakeSculptHelper.Capture(cake),
-            quickShapes = new List<QuickShape>(quickShapes),
-            freeEdited = freeEdited
-        };
+        last = CakeSculptHelper.Capture(cake);
     }
 
     private void MakeHoveredPieceCuttable()
@@ -155,19 +151,17 @@ public class SculptToolsUI : MonoBehaviour
 
     // ======================= OUTILS LIBRES =======================
 
-    public void SelectDraw()
-    {
-        if (CurrentTool == Tool.Draw) { SetTool(Tool.None); return; }
-        if (!CakeSculptHelper.IsUntouchedBox(cake))
-        {
-            ShowMessage("La forme libre se fait sur le gâteau de départ : clique sur Recommencer, ou utilise Trancher");
-            return;
-        }
-        SetTool(Tool.Draw);
-    }
+    public void SelectDraw() { SelectTool(Tool.Draw); }
+    public void SelectCut() { SelectTool(Tool.Cut); }
+    public void SelectDelete() { SelectTool(Tool.Delete); }
 
-    public void SelectCut() { SetTool(CurrentTool == Tool.Cut ? Tool.None : Tool.Cut); }
-    public void SelectDelete() { SetTool(CurrentTool == Tool.Delete ? Tool.None : Tool.Delete); }
+    // Un clic sur un bouton sélectionne toujours son outil (pas de bascule : l'outil peut déjà
+    // avoir été repris automatiquement après une découpe, le joueur ne doit pas le désactiver sans le vouloir)
+    private void SelectTool(Tool tool)
+    {
+        resumeTool = Tool.None;
+        SetTool(tool);
+    }
 
     public void SetTool(Tool tool)
     {
@@ -206,23 +200,19 @@ public class SculptToolsUI : MonoBehaviour
             ShowMessage("Rien à annuler");
             return;
         }
-        Snapshot previous = history[history.Count - 1];
+        CakeSculptHelper.CakeState previous = history[history.Count - 1];
         history.RemoveAt(history.Count - 1);
-
-        CakeSculptHelper.Restore(cake, previous.state);
-        quickShapes = new List<QuickShape>(previous.quickShapes);
-        freeEdited = previous.freeEdited;
-        last = TakeSnapshot();
+        CakeSculptHelper.Restore(cake, previous);
+        last = CakeSculptHelper.Capture(cake);
     }
 
     public void ResetCake()
     {
         SetTool(Tool.None);
+        resumeTool = Tool.None;
         if (drawer != null) drawer.ResetChain();
         if (cake == null) return;
         CakeSculptHelper.ResetCake(cake);
-        quickShapes.Clear();
-        freeEdited = false;
         RecordHistory();
     }
 
@@ -237,43 +227,15 @@ public class SculptToolsUI : MonoBehaviour
     {
         if (cake == null) return;
         SetTool(Tool.None);
+        resumeTool = Tool.None;
         if (drawer != null) drawer.ResetChain();
 
         applyingQuickShape = true;
-        bool changed = TryApplyQuickShape(shape);
+        bool changed = DoQuickShape(shape);
         applyingQuickShape = false;
+
         if (changed) RecordHistory();
-    }
-
-    // Applique une forme rapide ; renvoie vrai si le gâteau a changé
-    private bool TryApplyQuickShape(QuickShape shape)
-    {
-        if (shape != QuickShape.Hollow)
-        {
-            if (DoQuickShape(shape)) { quickShapes.Add(shape); return true; }
-            ShowMessage("Impossible ici : essaie Annuler ou Recommencer");
-            return false;
-        }
-
-        // CREUSER : le système de découpe ne sait creuser que le pavé de départ.
-        // On repart donc d'un pavé neuf, on le creuse, puis on refait les formes rapides déjà faites.
-        if (quickShapes.Contains(QuickShape.Hollow))
-        {
-            ShowMessage("Le gâteau est déjà creusé");
-            return false;
-        }
-        if (freeEdited)
-        {
-            ShowMessage("Creuser doit se faire avant les outils libres : clique sur Recommencer");
-            return false;
-        }
-
-        CakeSculptHelper.ResetCake(cake);
-        bool hollowed = DoQuickShape(QuickShape.Hollow);
-        foreach (QuickShape s in quickShapes) DoQuickShape(s);
-        if (hollowed) quickShapes.Insert(0, QuickShape.Hollow);
-        else ShowMessage("Impossible de creuser");
-        return true;
+        else ShowMessage("Impossible ici : essaie Annuler ou Recommencer");
     }
 
     private bool DoQuickShape(QuickShape shape)

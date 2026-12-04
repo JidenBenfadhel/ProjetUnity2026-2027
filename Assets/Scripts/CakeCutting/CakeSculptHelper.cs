@@ -123,18 +123,7 @@ public static class CakeSculptHelper
     // Découpe le principal selon un plan et enlève la partie située du côté vers lequel pointe "normal"
     public static bool CutByPlane(UnifiedMeshSplitter main, Vector3 worldPoint, Vector3 worldNormal)
     {
-        worldNormal.Normalize();
-        Vector3 t1 = Vector3.Cross(worldNormal, Vector3.up);
-        if (t1.sqrMagnitude < 0.01f) t1 = Vector3.Cross(worldNormal, Vector3.right);
-        t1.Normalize();
-        Vector3 t2 = Vector3.Cross(worldNormal, t1).normalized;
-        float s = 0.5f;
-
-        // 3 points dans le plan, avec des normales différentes -> le système fait une coupe plane
-        List<Vector3> points = new List<Vector3> { worldPoint + t1 * s, worldPoint - t1 * s, worldPoint + t2 * s };
-        List<Vector3> normals = new List<Vector3> { t2, t2, worldNormal };
-
-        GameObject piece = CutAndGetNewPiece(main, points, normals);
+        GameObject piece = CutAndGetNewPiece(main, worldPoint, worldNormal);
         if (piece == null) return false;
 
         // Quel morceau est du côté à enlever ?
@@ -142,6 +131,21 @@ public static class CakeSculptHelper
         if (pieceIsOutside) DestroyPiece(piece);
         else ReplaceMainWith(main, piece);
         return true;
+    }
+
+    // Coupe plane : 3 points dans le plan, avec des normales différentes -> le système fait une coupe plane
+    static GameObject CutAndGetNewPiece(UnifiedMeshSplitter main, Vector3 worldPoint, Vector3 worldNormal)
+    {
+        worldNormal.Normalize();
+        Vector3 t1 = Vector3.Cross(worldNormal, Vector3.up);
+        if (t1.sqrMagnitude < 0.01f) t1 = Vector3.Cross(worldNormal, Vector3.right);
+        t1.Normalize();
+        Vector3 t2 = Vector3.Cross(worldNormal, t1).normalized;
+        const float s = 0.5f;
+
+        List<Vector3> points = new List<Vector3> { worldPoint + t1 * s, worldPoint - t1 * s, worldPoint + t2 * s };
+        List<Vector3> normals = new List<Vector3> { t2, t2, worldNormal };
+        return CutAndGetNewPiece(main, points, normals);
     }
 
     // Somme des distances (signées) des sommets du morceau au plan : > 0 = le morceau est du côté de la normale
@@ -205,13 +209,6 @@ public static class CakeSculptHelper
         return any;
     }
 
-    // Le gâteau est-il encore le pavé de départ (rien n'a été découpé) ?
-    public static bool IsUntouchedBox(UnifiedMeshSplitter main)
-    {
-        Mesh m = GetMesh(main.gameObject);
-        return m != null && m.name == "InitialBox" && GetPieces(main).Count <= 1;
-    }
-
     // ======================= ANNULER =======================
 
     public class CakeState
@@ -226,16 +223,6 @@ public static class CakeSculptHelper
         foreach (GameObject piece in GetPieces(main))
             if (piece != main.gameObject) s.pieces.Add(GetMesh(piece));
         return s;
-    }
-
-    // Même ensemble de formes ? (l'ordre et le rôle de "principal" ne comptent pas)
-    public static bool SameState(CakeState a, CakeState b)
-    {
-        if (a == null || b == null) return false;
-        if (a.pieces.Count != b.pieces.Count) return false;
-        HashSet<Mesh> setA = new HashSet<Mesh>(a.pieces) { a.main };
-        HashSet<Mesh> setB = new HashSet<Mesh>(b.pieces) { b.main };
-        return setA.SetEquals(setB);
     }
 
     public static void Restore(UnifiedMeshSplitter main, CakeState s)

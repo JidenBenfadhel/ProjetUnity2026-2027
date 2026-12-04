@@ -159,7 +159,7 @@ public static class TravailStepsBuilder
         Transform hint = ct.Find("HUD_Panel/RecipeThumbnail/Text (TMP)");
         manager.stepText = hint != null ? hint.GetComponent<TextMeshProUGUI>() : null;
         manager.instructionText = instruction;
-        manager.nextButtonText = label;
+        manager.nextButton = btn.gameObject;
         if (manager.stepText != null) manager.stepText.text = "Étape 1/3 · Sculptage";
     }
 

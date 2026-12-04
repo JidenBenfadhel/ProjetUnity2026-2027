@@ -145,19 +145,15 @@ public class MeshSegmentDrawer : MonoBehaviour
     {
         if (!hasValidPoint) return;
 
-        float distToStartLocal = float.MaxValue;
-        if (chainPoints.Count > 0)
-        {
-            Vector3 currentLocal = meshSplitter.transform.InverseTransformPoint(currentSurfacePoint);
-            Vector3 startLocal = meshSplitter.transform.InverseTransformPoint(chainPoints[0]);
-            distToStartLocal = Vector3.Distance(currentLocal, startLocal);
-        }
+        // Tout le tracé est dans le repère du gâteau : il suit le gâteau quand le plateau tourne
+        Vector3 currentLocal = CurrentLocalPoint();
+        float distToStartLocal = chainPoints.Count > 0 ? Vector3.Distance(currentLocal, chainPoints[0]) : float.MaxValue;
 
         // Prévisualisation du tracé
         if (chainPoints.Count > 0 && previewLine != null)
         {
             Vector3 startPos = chainPoints[chainPoints.Count - 1];
-            Vector3 endPos = (chainPoints.Count >= 3 && distToStartLocal < vertexSnapThreshold) ? chainPoints[0] : currentSurfacePoint;
+            Vector3 endPos = (chainPoints.Count >= 3 && distToStartLocal < vertexSnapThreshold) ? chainPoints[0] : currentLocal;
             previewLine.startColor = Color.red;
             previewLine.endColor = Color.red;
             previewLine.SetPosition(0, startPos);
@@ -169,9 +165,9 @@ public class MeshSegmentDrawer : MonoBehaviour
         {
             if (chainPoints.Count == 0)
             {
-                chainPoints.Add(currentSurfacePoint);
-                chainNormals.Add(currentHitNormal);
-                CreatePreviewLine(currentSurfacePoint);
+                chainPoints.Add(currentLocal);
+                chainNormals.Add(CurrentLocalNormal());
+                CreatePreviewLine(currentLocal);
             }
             else
             {
@@ -181,7 +177,7 @@ public class MeshSegmentDrawer : MonoBehaviour
                     chainPoints.Add(chainPoints[0]);
                     chainNormals.Add(chainNormals[0]);
 
-                    bool success = meshSplitter.PerformCut(chainPoints, chainNormals);
+                    bool success = meshSplitter.PerformCut(ToWorldPoints(chainPoints), ToWorldDirections(chainNormals));
 
                     if (success)
                     {
@@ -195,14 +191,14 @@ public class MeshSegmentDrawer : MonoBehaviour
                 }
                 else
                 {
-                    CreateFinalSegment(chainPoints[chainPoints.Count - 1], currentSurfacePoint);
-                    chainPoints.Add(currentSurfacePoint);
-                    chainNormals.Add(currentHitNormal);
+                    CreateFinalSegment(chainPoints[chainPoints.Count - 1], currentLocal);
+                    chainPoints.Add(currentLocal);
+                    chainNormals.Add(CurrentLocalNormal());
 
                     if (previewLine != null)
                     {
-                        previewLine.SetPosition(0, currentSurfacePoint);
-                        previewLine.SetPosition(1, currentSurfacePoint);
+                        previewLine.SetPosition(0, currentLocal);
+                        previewLine.SetPosition(1, currentLocal);
                     }
                 }
             }
@@ -215,6 +211,8 @@ public class MeshSegmentDrawer : MonoBehaviour
 
     private void HandleSimpleCut()
     {
+        Vector3 currentLocal = CurrentLocalPoint();
+
         // Prévisualisation du segment entre P1 et P2
         if (chainPoints.Count == 1 && previewLine != null)
         {
@@ -224,7 +222,7 @@ public class MeshSegmentDrawer : MonoBehaviour
             {
                 previewLine.startColor = Color.red;
                 previewLine.endColor = Color.red;
-                previewLine.SetPosition(1, currentSurfacePoint);
+                previewLine.SetPosition(1, currentLocal);
             }
             else
             {
@@ -242,9 +240,9 @@ public class MeshSegmentDrawer : MonoBehaviour
             // 1er point (P1)
             if (chainPoints.Count == 0)
             {
-                chainPoints.Add(currentSurfacePoint);
-                chainNormals.Add(currentHitNormal);
-                CreatePreviewLine(currentSurfacePoint);
+                chainPoints.Add(currentLocal);
+                chainNormals.Add(CurrentLocalNormal());
+                CreatePreviewLine(currentLocal);
             }
             // 2e point (P2) : autorisé uniquement s'il est sur le même plan que P1
             else if (chainPoints.Count == 1)
@@ -252,7 +250,7 @@ public class MeshSegmentDrawer : MonoBehaviour
                 if (!isHoveringValidPlane) return;
 
                 Vector3 p1 = chainPoints[0];
-                Vector3 p2 = currentSurfacePoint;
+                Vector3 p2 = currentLocal;
                 Vector3 surfaceNormal = chainNormals[0].normalized;
 
                 if (Vector3.Distance(p1, p2) < minSimpleCutLength) return;
@@ -270,7 +268,7 @@ public class MeshSegmentDrawer : MonoBehaviour
                     List<Vector3> simpleCutPoints = new List<Vector3> { p1, p2, virtualP3 };
                     List<Vector3> simpleCutNormals = new List<Vector3> { surfaceNormal, surfaceNormal, cutPlaneNormal };
 
-                    bool success = meshSplitter.PerformCut(simpleCutPoints, simpleCutNormals);
+                    bool success = meshSplitter.PerformCut(ToWorldPoints(simpleCutPoints), ToWorldDirections(simpleCutNormals));
 
                     if (success)
                     {
@@ -280,6 +278,32 @@ public class MeshSegmentDrawer : MonoBehaviour
                 }
             }
         }
+    }
+
+    // ---- Repère du gâteau (le tracé est mémorisé en coordonnées locales) ----
+
+    private Vector3 CurrentLocalPoint()
+    {
+        return meshSplitter.transform.InverseTransformPoint(currentSurfacePoint);
+    }
+
+    private Vector3 CurrentLocalNormal()
+    {
+        return meshSplitter.transform.InverseTransformDirection(currentHitNormal).normalized;
+    }
+
+    private List<Vector3> ToWorldPoints(List<Vector3> localPoints)
+    {
+        List<Vector3> world = new List<Vector3>(localPoints.Count);
+        foreach (Vector3 p in localPoints) world.Add(meshSplitter.transform.TransformPoint(p));
+        return world;
+    }
+
+    private List<Vector3> ToWorldDirections(List<Vector3> localDirections)
+    {
+        List<Vector3> world = new List<Vector3>(localDirections.Count);
+        foreach (Vector3 d in localDirections) world.Add(meshSplitter.transform.TransformDirection(d));
+        return world;
     }
 
     // =================================================================
@@ -303,8 +327,8 @@ public class MeshSegmentDrawer : MonoBehaviour
                 // En mode SimpleCut, vérifier que le point survolé appartient strictement au plan du point 1
                 if (currentMode == CutDrawMode.SimpleCut && chainPoints.Count == 1)
                 {
-                    Vector3 firstLocalPos = meshSplitter.transform.InverseTransformPoint(chainPoints[0]);
-                    Vector3 firstLocalNorm = meshSplitter.transform.InverseTransformDirection(chainNormals[0]).normalized;
+                    Vector3 firstLocalPos = chainPoints[0];
+                    Vector3 firstLocalNorm = chainNormals[0].normalized;
 
                     bool sameNormal = Vector3.Angle(localNorm, firstLocalNorm) <= maxPlaneAngleTolerance;
                     bool coplanar = Mathf.Abs(Vector3.Dot(firstLocalNorm, localHit - firstLocalPos)) <= maxPlaneDistanceTolerance;
@@ -324,7 +348,7 @@ public class MeshSegmentDrawer : MonoBehaviour
 
                     if (chainNormals.Count > 0)
                     {
-                        Vector3 firstLocalNorm = meshSplitter.transform.InverseTransformDirection(chainNormals[0]).normalized;
+                        Vector3 firstLocalNorm = chainNormals[0].normalized;
                         if (Vector3.Angle(localNorm, firstLocalNorm) < 45f) localNorm = firstLocalNorm;
                     }
                 }
@@ -380,7 +404,7 @@ public class MeshSegmentDrawer : MonoBehaviour
     private void CreatePreviewLine(Vector3 startPoint)
     {
         GameObject lineObj = new GameObject("PreviewLine");
-        lineObj.transform.SetParent(meshSplitter.transform, true);
+        lineObj.transform.SetParent(meshSplitter.transform, false); // le trait tourne avec le gâteau
         previewLine = lineObj.AddComponent<LineRenderer>();
         ConfigureLineRenderer(previewLine);
         previewLine.SetPosition(0, startPoint);
@@ -390,7 +414,7 @@ public class MeshSegmentDrawer : MonoBehaviour
     private void CreateFinalSegment(Vector3 startPoint, Vector3 endPoint)
     {
         GameObject lineObj = new GameObject("Segment_" + createdSegments.Count);
-        lineObj.transform.SetParent(meshSplitter.transform, true);
+        lineObj.transform.SetParent(meshSplitter.transform, false); // le trait tourne avec le gâteau
         LineRenderer lr = lineObj.AddComponent<LineRenderer>();
         ConfigureLineRenderer(lr);
         lr.SetPosition(0, startPoint);
@@ -400,7 +424,7 @@ public class MeshSegmentDrawer : MonoBehaviour
 
     private void ConfigureLineRenderer(LineRenderer lr)
     {
-        lr.useWorldSpace = true;
+        lr.useWorldSpace = false; // positions dans le repère du gâteau
         lr.startWidth = lineThickness;
         lr.endWidth = lineThickness;
         lr.startColor = Color.red;

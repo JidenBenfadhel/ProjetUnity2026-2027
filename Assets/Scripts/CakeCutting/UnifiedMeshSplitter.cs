@@ -89,6 +89,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
         List<Triangle3D> outsideTris = new List<Triangle3D>();
         List<Triangle3D> insideTris = new List<Triangle3D>();
         List<Triangle3D> seamWalls = new List<Triangle3D>();
+        bool wallsPreOriented = false; // parois déjà orientées pour le morceau principal
 
         Bounds bounds = sourceMesh.bounds;
 
@@ -109,9 +110,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
             List<Vector3> processedPoints = SnapPointsToFaceEdges(localPoints, bounds, axis, snapMargin, extension);
 
             List<Vector2> poly2D = ProjectTo2D(processedPoints, axis);
-            List<Plane> edgePlanes = BuildSegmentPlanes2D(processedPoints, axis);
-
-            List<Triangle3D> slicedTris = SubdivideTrianglesByPlanes(paveTriangles, edgePlanes);
+            List<Triangle3D> slicedTris = SubdivideTrianglesBySegments(paveTriangles, processedPoints, axis);
 
             foreach (var tri in slicedTris)
             {
@@ -122,7 +121,9 @@ public class UnifiedMeshSplitter : MonoBehaviour
                 else outsideTris.Add(tri);
             }
 
-            seamWalls = BuildVerticalSideWalls(processedPoints, axis, bounds);
+            // Parois = vraie section du gâteau sous chaque côté du dessin (marche sur toutes les formes)
+            seamWalls = BuildClippedSideWalls(paveTriangles, processedPoints, poly2D, axis);
+            wallsPreOriented = true;
         }
         else if (cutType == CutType.ObliquePlaneCut)
         {
@@ -137,7 +138,8 @@ public class UnifiedMeshSplitter : MonoBehaviour
                 SplitTriangleByPlaneWithPoints(tri, cutPlane, outsideTris, insideTris, cutIntersectionPoints);
             }
 
-            seamWalls = BuildPlanarCapFromCutPoints(cutPlane, cutIntersectionPoints, bounds);
+            seamWalls = BuildSectionCap(paveTriangles, pathCenter, planeNormal);
+            if (seamWalls.Count == 0) seamWalls = BuildPlanarCapFromCutPoints(cutPlane, cutIntersectionPoints, bounds);
 
             // Décaler la référence strictement du côté insideTris (-planeNormal)
             // car pathCenter repose directement sur le plan de coupe (sinon dot == 0)
@@ -167,8 +169,8 @@ public class UnifiedMeshSplitter : MonoBehaviour
         // Vérifier que les deux morceaux possèdent bien de la géométrie
         if (insideTris.Count == 0 || outsideTris.Count == 0) return false;
 
-        Mesh mainMesh = AssembleMeshWithOrientation(outsideTris, seamWalls, referenceCenter, isMainPavé: true, "MainPavéMesh");
-        Mesh pieceMesh = AssembleMeshWithOrientation(insideTris, seamWalls, referenceCenter, isMainPavé: false, "CutPieceMesh");
+        Mesh mainMesh = AssembleMeshWithOrientation(outsideTris, seamWalls, referenceCenter, isMainPavé: true, "MainPavéMesh", wallsPreOriented);
+        Mesh pieceMesh = AssembleMeshWithOrientation(insideTris, seamWalls, referenceCenter, isMainPavé: false, "CutPieceMesh", wallsPreOriented);
 
         ApplySplitToScene(mainMesh, pieceMesh, cutType);
         return true;
@@ -251,117 +253,55 @@ public class UnifiedMeshSplitter : MonoBehaviour
     // PAROIS INTÉRIEURES ROGNÉES (2D EXTRUSION)
     // =================================================================
 
-    private List<Triangle3D> BuildVerticalSideWalls(List<Vector3> points, Vector3 axis, Bounds bounds)
+    // Parois de l'emporte-pièce : pour chaque côté du dessin, la paroi est la section du gâteau
+    // par le plan vertical de ce côté, limitée à la longueur du côté (voir CrossSectionBuilder).
+    // Avant, la paroi était un rectangle de la taille de la boîte englobante : faux dès que le gâteau
+    // n'est plus un pavé (rond, creusé, en pente...).
+    // Orientation pour le morceau principal : normale vers l'intérieur du dessin (la partie enlevée).
+    private List<Triangle3D> BuildClippedSideWalls(List<Triangle3D> sourceTris, List<Vector3> points, List<Vector2> poly2D, Vector3 axis)
     {
+        List<Vector3> soup = ToSoup(sourceTris);
         List<Triangle3D> walls = new List<Triangle3D>();
-        float minDepth = GetDepth(bounds, axis, false);
-        float maxDepth = GetDepth(bounds, axis, true);
+        Vector3 up = axis.normalized;
 
-        float minU = 0f, maxU = 0f, minV = 0f, maxV = 0f;
-        if (Mathf.Abs(axis.x) > 0.5f)
-        {
-            minU = bounds.min.z; maxU = bounds.max.z;
-            minV = bounds.min.y; maxV = bounds.max.y;
-        }
-        else if (Mathf.Abs(axis.y) > 0.5f)
-        {
-            minU = bounds.min.x; maxU = bounds.max.x;
-            minV = bounds.min.z; maxV = bounds.max.z;
-        }
-        else
-        {
-            minU = bounds.min.x; maxU = bounds.max.x;
-            minV = bounds.min.y; maxV = bounds.max.y;
-        }
-
-        int count = points.Count;
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < points.Count; i++)
         {
             Vector3 p1 = points[i];
-            Vector3 p2 = points[(i + 1) % count];
+            Vector3 p2 = points[(i + 1) % points.Count];
+            Vector3 edge = Vector3.ProjectOnPlane(p2 - p1, up);
+            float length = edge.magnitude;
+            if (length < 0.00001f) continue; // point en double (fermeture du tracé)
 
-            float u1, v1, u2, v2;
-            if (Mathf.Abs(axis.x) > 0.5f)
-            {
-                u1 = p1.z; v1 = p1.y;
-                u2 = p2.z; v2 = p2.y;
-            }
-            else if (Mathf.Abs(axis.y) > 0.5f)
-            {
-                u1 = p1.x; v1 = p1.z;
-                u2 = p2.x; v2 = p2.z;
-            }
-            else
-            {
-                u1 = p1.x; v1 = p1.y;
-                u2 = p2.x; v2 = p2.y;
-            }
+            Vector3 u = edge / length;
+            Vector3 n = Vector3.Cross(up, u).normalized;
+            Vector3 probe = (p1 + p2) * 0.5f + n * Mathf.Max(length * 0.01f, 0.0001f);
+            if (!IsPointInPolygon2D(ProjectSingleTo2D(probe, axis), poly2D)) n = -n;
 
-            if (ClipSegment2D(u1, v1, u2, v2, minU, maxU, minV, maxV, out float cu1, out float cv1, out float cu2, out float cv2))
-            {
-                Vector3 f1 = ForceDepthOnAxis2D(cu1, cv1, axis, maxDepth);
-                Vector3 f2 = ForceDepthOnAxis2D(cu2, cv2, axis, maxDepth);
-                Vector3 b1 = ForceDepthOnAxis2D(cu1, cv1, axis, minDepth);
-                Vector3 b2 = ForceDepthOnAxis2D(cu2, cv2, axis, minDepth);
-
-                walls.Add(new Triangle3D(f1, b1, f2));
-                walls.Add(new Triangle3D(f2, b1, b2));
-            }
+            walls.AddRange(FromSoup(CrossSectionBuilder.Build(soup, p1, n, u, 0f, length)));
         }
         return walls;
     }
 
-    private bool ClipSegment2D(float u1, float v1, float u2, float v2, float minU, float maxU, float minV, float maxV, out float cu1, out float cv1, out float cu2, out float cv2)
+    // Face d'une coupe plane = section du gâteau par le plan (respecte les creux et les formes concaves)
+    private List<Triangle3D> BuildSectionCap(List<Triangle3D> sourceTris, Vector3 planePoint, Vector3 planeNormal)
     {
-        cu1 = u1; cv1 = v1;
-        cu2 = u2; cv2 = v2;
-
-        float du = u2 - u1;
-        float dv = v2 - v1;
-
-        float[] p = new float[] { -du, du, -dv, dv };
-        float[] q = new float[] { u1 - minU, maxU - u1, v1 - minV, maxV - v1 };
-
-        float t0 = 0.0f;
-        float t1 = 1.0f;
-
-        for (int i = 0; i < 4; i++)
-        {
-            if (Mathf.Abs(p[i]) < 0.00001f)
-            {
-                if (q[i] < 0) return false;
-            }
-            else
-            {
-                float t = q[i] / p[i];
-                if (p[i] < 0)
-                {
-                    if (t > t1) return false;
-                    if (t > t0) t0 = t;
-                }
-                else
-                {
-                    if (t < t0) return false;
-                    if (t < t1) t1 = t;
-                }
-            }
-        }
-
-        if (t0 > t1) return false;
-
-        cu1 = u1 + t0 * du;
-        cv1 = v1 + t0 * dv;
-        cu2 = u1 + t1 * du;
-        cv2 = v1 + t1 * dv;
-
-        return true;
+        Vector3 helper = Mathf.Abs(planeNormal.y) < 0.99f ? Vector3.up : Vector3.right;
+        Vector3 u = Vector3.Cross(planeNormal, helper);
+        return FromSoup(CrossSectionBuilder.Build(ToSoup(sourceTris), planePoint, planeNormal, u));
     }
 
-    private Vector3 ForceDepthOnAxis2D(float u, float v, Vector3 axis, float targetDepth)
+    private static List<Vector3> ToSoup(List<Triangle3D> tris)
     {
-        if (Mathf.Abs(axis.x) > 0.5f) return new Vector3(targetDepth, v, u);
-        if (Mathf.Abs(axis.y) > 0.5f) return new Vector3(u, targetDepth, v);
-        return new Vector3(u, v, targetDepth);
+        List<Vector3> soup = new List<Vector3>(tris.Count * 3);
+        foreach (Triangle3D t in tris) { soup.Add(t.a); soup.Add(t.b); soup.Add(t.c); }
+        return soup;
+    }
+
+    private static List<Triangle3D> FromSoup(List<Vector3> soup)
+    {
+        List<Triangle3D> tris = new List<Triangle3D>(soup.Count / 3);
+        for (int i = 0; i + 2 < soup.Count; i += 3) tris.Add(new Triangle3D(soup[i], soup[i + 1], soup[i + 2]));
+        return tris;
     }
 
     // =================================================================
@@ -415,7 +355,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
     // ASSEMBLAGE ET ORIENTATION DES MAILLAGES
     // =================================================================
 
-    private Mesh AssembleMeshWithOrientation(List<Triangle3D> surfaceTris, List<Triangle3D> seamWalls, Vector3 targetCenter, bool isMainPavé, string name)
+    private Mesh AssembleMeshWithOrientation(List<Triangle3D> surfaceTris, List<Triangle3D> seamWalls, Vector3 targetCenter, bool isMainPavé, string name, bool wallsPreOriented = false)
     {
         List<Vector3> verts = new List<Vector3>();
         List<int> tris = new List<int>();
@@ -429,14 +369,17 @@ public class UnifiedMeshSplitter : MonoBehaviour
 
         foreach (var w in seamWalls)
         {
-            Triangle3D oriented = OrientSeamWall(w, targetCenter, isMainPavé);
+            Triangle3D oriented;
+            if (wallsPreOriented) oriented = isMainPavé ? w : new Triangle3D(w.a, w.c, w.b);
+            else oriented = OrientSeamWall(w, targetCenter, isMainPavé);
 
             int idx = verts.Count;
             verts.Add(oriented.a); verts.Add(oriented.b); verts.Add(oriented.c);
             tris.Add(idx); tris.Add(idx + 1); tris.Add(idx + 2);
         }
 
-        Mesh m = new Mesh { name = name };
+        // Index 32 bits : un gâteau très découpé peut dépasser 65 535 sommets (limite par défaut)
+        Mesh m = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
         m.vertices = verts.ToArray();
         m.triangles = tris.ToArray();
         m.RecalculateNormals();
@@ -472,6 +415,44 @@ public class UnifiedMeshSplitter : MonoBehaviour
     {
         public Vector3 a, b, c;
         public Triangle3D(Vector3 a, Vector3 b, Vector3 c) { this.a = a; this.b = b; this.c = c; }
+    }
+
+    // Comme SubdivideTrianglesByPlanes, mais un triangle n'est coupé que par les côtés du dessin qui le
+    // touchent (test des boîtes 2D). Couper par les droites infinies multipliait les triangles sur tout
+    // le gâteau : sur un gâteau rond (beaucoup de faces), le maillage dépassait la limite de sommets.
+    private List<Triangle3D> SubdivideTrianglesBySegments(List<Triangle3D> inputTris, List<Vector3> pts, Vector3 axis)
+    {
+        List<Triangle3D> current = new List<Triangle3D>(inputTris);
+        const float margin = 0.0001f;
+
+        for (int i = 0; i < pts.Count; i++)
+        {
+            Vector3 p1 = pts[i];
+            Vector3 p2 = pts[(i + 1) % pts.Count];
+            Vector3 norm = Vector3.Cross((p2 - p1).normalized, axis).normalized;
+            if (norm.sqrMagnitude < 0.001f) continue;
+            Plane plane = new Plane(norm, p1);
+
+            Vector2 a = ProjectSingleTo2D(p1, axis), b = ProjectSingleTo2D(p2, axis);
+            Vector2 segMin = Vector2.Min(a, b) - Vector2.one * margin;
+            Vector2 segMax = Vector2.Max(a, b) + Vector2.one * margin;
+
+            List<Triangle3D> next = new List<Triangle3D>(current.Count);
+            foreach (Triangle3D tri in current)
+            {
+                Vector2 ta = ProjectSingleTo2D(tri.a, axis), tb = ProjectSingleTo2D(tri.b, axis), tc = ProjectSingleTo2D(tri.c, axis);
+                Vector2 triMin = Vector2.Min(ta, Vector2.Min(tb, tc));
+                Vector2 triMax = Vector2.Max(ta, Vector2.Max(tb, tc));
+                bool overlaps = triMin.x <= segMax.x && triMax.x >= segMin.x && triMin.y <= segMax.y && triMax.y >= segMin.y;
+                if (!overlaps) { next.Add(tri); continue; }
+
+                SplitTriangleByPlane(tri, plane, out List<Triangle3D> front, out List<Triangle3D> back);
+                next.AddRange(front);
+                next.AddRange(back);
+            }
+            current = next;
+        }
+        return current;
     }
 
     private List<Triangle3D> SubdivideTrianglesByPlanes(List<Triangle3D> inputTris, List<Plane> planes)
@@ -808,22 +789,6 @@ public class UnifiedMeshSplitter : MonoBehaviour
         debugMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
 
         mr.sharedMaterial = debugMat;
-    }
-
-    private List<Plane> BuildSegmentPlanes2D(List<Vector3> pts, Vector3 axis)
-    {
-        List<Plane> planes = new List<Plane>();
-        int count = pts.Count;
-        for (int i = 0; i < count; i++)
-        {
-            Vector3 p1 = pts[i];
-            Vector3 p2 = pts[(i + 1) % count];
-            Vector3 segDir = (p2 - p1).normalized;
-            Vector3 norm = Vector3.Cross(segDir, axis).normalized;
-
-            if (norm.sqrMagnitude > 0.001f) planes.Add(new Plane(norm, p1));
-        }
-        return planes;
     }
 
     private List<Triangle3D> ExtractTriangles(Mesh m)
