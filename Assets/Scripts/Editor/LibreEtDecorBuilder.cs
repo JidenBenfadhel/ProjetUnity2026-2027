@@ -298,6 +298,9 @@ public static class LibreEtDecorBuilder
         RewireButton(root.Find("Button_Replay"), ui.Replay);
         RewireButton(root.Find("Button_Quit"), ui.Quit);
 
+        // Mise en page commune aux écrans d'interface (formats d'écran, fond, positions)
+        MenuLayoutBuilder.LayoutCreation(canvasGO.transform);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
     }
