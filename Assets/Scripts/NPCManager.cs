@@ -28,9 +28,6 @@ public class NPCManager : MonoBehaviour
     public float rotationSpeed = 10f;
     public float arrivalDistance = 0.1f;
 
-    [Header("Avatar Settings")]
-    public float avatarScale = 1.75f;
-
     [Tooltip("Nombre d'essais de connexion au service Genies")]
     public int loginAttempts = 3;
 
@@ -44,8 +41,7 @@ public class NPCManager : MonoBehaviour
         { "Booba", 1.9f },
         { "Hamza", 1.5f },
         { "HommePoire", 1.8f },
-        { "MarineLePen", 1.7f },
-        { "HommePoire", 1.8f }
+        { "MarineLePen", 1.7f }
     };
 
 
@@ -132,9 +128,8 @@ public class NPCManager : MonoBehaviour
 
             avatarTransform = avatar.Root.transform;
 
-            // Taille identique pour tous les clients.
             avatarTransform.localScale =
-                Vector3.one * avatarScale;
+                Vector3.one * avatars[selectedAvatar];
 
             avatarTransform.position = spawnPoint.position;
             avatarTransform.rotation = spawnPoint.rotation;
