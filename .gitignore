@@ -11,3 +11,4 @@
 *.slnx
 *.user
 *.suo
+/[Aa]ssets/_Recovery*
