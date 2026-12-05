@@ -146,7 +146,6 @@ public class NPCManager : MonoBehaviour
             }
         }
 
-        // Si un seul avatar est configuré, on le sélectionne.
         if (availableAvatars.Count == 0)
         {
             foreach (string name in avatarNames)
