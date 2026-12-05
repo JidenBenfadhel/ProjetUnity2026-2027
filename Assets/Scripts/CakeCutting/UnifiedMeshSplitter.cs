@@ -1,25 +1,25 @@
-using System.Collections.Generic;
+Ôªøusing System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class UnifiedMeshSplitter : MonoBehaviour
 {
     [Header("Configuration Layer")]
-    [Tooltip("Nom du layer attribuÈ aux morceaux dÈcoupÈs")]
-    public string targetLayerName = "Cake";
+    [Tooltip("Nom du layer attribu√© aux morceaux d√©coup√©s")]
+    [SerializeField] private string targetLayerName = "Cake";
 
-    [Header("MatÈriaux")]
+    [Header("Mat√©riaux")]
     public Material cutPieceMaterial;
 
-    [Header("ParamËtres de DÈcoupe 2D")]
-    [Tooltip("TolÈrance (en % de la taille du pavÈ) sous laquelle un trait est collÈ au bord.")]
-    public float edgeSnapMarginRatio = 0.04f;
-    [Tooltip("Distance de dÈpassement ‡ l'extÈrieur du pavÈ pour garantir une coupe franche.")]
-    public float edgeExtensionRatio = 0.05f;
+    [Header("Param√®tres de D√©coupe 2D")]
+    [Tooltip("Tol√©rance (en % de la taille du pav√©) sous laquelle un trait est coll√© au bord.")]
+    [SerializeField] private float edgeSnapMarginRatio = 0.04f;
+    [Tooltip("Distance de d√©passement √† l'ext√©rieur du pav√© pour garantir une coupe franche.")]
+    [SerializeField] private float edgeExtensionRatio = 0.05f;
 
-    [Header("DÈbogage Visuel")]
-    public bool debugShowCuttingSolid = false;
-    public float debugSolidOpacity = 0.5f;
+    [Header("D√©bogage Visuel")]
+    [SerializeField] private bool debugShowCuttingSolid = false;
+    [SerializeField] private float debugSolidOpacity = 0.5f;
 
     public static readonly List<GameObject> TrackedObjects = new List<GameObject>();
 
@@ -28,7 +28,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
 
     private void Awake()
     {
-        // Assigne aussi le layer "Cake" ‡ l'objet principal au dÈmarrage
+        // Assigne aussi le layer "Cake" √† l'objet principal au d√©marrage
         int cakeLayer = GetCakeLayerIndex();
         if (cakeLayer != -1)
         {
@@ -47,7 +47,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
         int layer = LayerMask.NameToLayer(targetLayerName);
         if (layer == -1)
         {
-            // SÈcuritÈ si le layer a ÈtÈ crÈÈ en minuscule ("cake") ou avec majuscule ("Cake")
+            // S√©curit√© si le layer a √©t√© cr√©√© en minuscule ("cake") ou avec majuscule ("Cake")
             layer = LayerMask.NameToLayer(targetLayerName.ToLower());
         }
         return layer;
@@ -89,7 +89,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
         List<Triangle3D> outsideTris = new List<Triangle3D>();
         List<Triangle3D> insideTris = new List<Triangle3D>();
         List<Triangle3D> seamWalls = new List<Triangle3D>();
-        bool wallsPreOriented = false; // parois dÈj‡ orientÈes pour le morceau principal
+        bool wallsPreOriented = false; // parois d√©j√† orient√©es pour le morceau principal
 
         Bounds bounds = sourceMesh.bounds;
 
@@ -97,7 +97,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
         foreach (var p in localPoints) pathCenter += p;
         pathCenter /= localPoints.Count;
 
-        // Point de rÈfÈrence utilisÈ pour orienter les normales des parois internes
+        // Point de r√©f√©rence utilis√© pour orienter les normales des parois internes
         Vector3 referenceCenter = pathCenter;
 
         if (cutType == CutType.SingleFaceExtrusion)
@@ -121,7 +121,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
                 else outsideTris.Add(tri);
             }
 
-            // Parois = vraie section du g‚teau sous chaque cÙtÈ du dessin (marche sur toutes les formes)
+            // Parois = vraie section du g√¢teau sous chaque c√¥t√© du dessin (marche sur toutes les formes)
             seamWalls = BuildClippedSideWalls(paveTriangles, processedPoints, poly2D, axis);
             wallsPreOriented = true;
         }
@@ -141,7 +141,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
             seamWalls = BuildSectionCap(paveTriangles, pathCenter, planeNormal);
             if (seamWalls.Count == 0) seamWalls = BuildPlanarCapFromCutPoints(cutPlane, cutIntersectionPoints, bounds);
 
-            // DÈcaler la rÈfÈrence strictement du cÙtÈ insideTris (-planeNormal)
+            // D√©caler la r√©f√©rence strictement du c√¥t√© insideTris (-planeNormal)
             // car pathCenter repose directement sur le plan de coupe (sinon dot == 0)
             referenceCenter = pathCenter - planeNormal * 0.1f;
         }
@@ -166,11 +166,11 @@ public class UnifiedMeshSplitter : MonoBehaviour
             seamWalls = FilterInternalSeamWalls(cuttingSolid, bounds);
         }
 
-        // VÈrifier que les deux morceaux possËdent bien de la gÈomÈtrie
+        // V√©rifier que les deux morceaux poss√®dent bien de la g√©om√©trie
         if (insideTris.Count == 0 || outsideTris.Count == 0) return false;
 
-        Mesh mainMesh = AssembleMeshWithOrientation(outsideTris, seamWalls, referenceCenter, isMainPavÈ: true, "MainPavÈMesh", wallsPreOriented);
-        Mesh pieceMesh = AssembleMeshWithOrientation(insideTris, seamWalls, referenceCenter, isMainPavÈ: false, "CutPieceMesh", wallsPreOriented);
+        Mesh mainMesh = AssembleMeshWithOrientation(outsideTris, seamWalls, referenceCenter, isMainPav√©: true, "MainPav√©Mesh", wallsPreOriented);
+        Mesh pieceMesh = AssembleMeshWithOrientation(insideTris, seamWalls, referenceCenter, isMainPav√©: false, "CutPieceMesh", wallsPreOriented);
 
         ApplySplitToScene(mainMesh, pieceMesh, cutType);
         return true;
@@ -250,14 +250,14 @@ public class UnifiedMeshSplitter : MonoBehaviour
     }
 
     // =================================================================
-    // PAROIS INT…RIEURES ROGN…ES (2D EXTRUSION)
+    // PAROIS INT√âRIEURES ROGN√âES (2D EXTRUSION)
     // =================================================================
 
-    // Parois de l'emporte-piËce : pour chaque cÙtÈ du dessin, la paroi est la section du g‚teau
-    // par le plan vertical de ce cÙtÈ, limitÈe ‡ la longueur du cÙtÈ (voir CrossSectionBuilder).
-    // Avant, la paroi Ètait un rectangle de la taille de la boÓte englobante : faux dËs que le g‚teau
-    // n'est plus un pavÈ (rond, creusÈ, en pente...).
-    // Orientation pour le morceau principal : normale vers l'intÈrieur du dessin (la partie enlevÈe).
+    // Parois de l'emporte-pi√®ce : pour chaque c√¥t√© du dessin, la paroi est la section du g√¢teau
+    // par le plan vertical de ce c√¥t√©, limit√©e √† la longueur du c√¥t√© (voir CrossSectionBuilder).
+    // Avant, la paroi √©tait un rectangle de la taille de la bo√Æte englobante : faux d√®s que le g√¢teau
+    // n'est plus un pav√© (rond, creus√©, en pente...).
+    // Orientation pour le morceau principal : normale vers l'int√©rieur du dessin (la partie enlev√©e).
     private List<Triangle3D> BuildClippedSideWalls(List<Triangle3D> sourceTris, List<Vector3> points, List<Vector2> poly2D, Vector3 axis)
     {
         List<Vector3> soup = ToSoup(sourceTris);
@@ -270,7 +270,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
             Vector3 p2 = points[(i + 1) % points.Count];
             Vector3 edge = Vector3.ProjectOnPlane(p2 - p1, up);
             float length = edge.magnitude;
-            if (length < 0.00001f) continue; // point en double (fermeture du tracÈ)
+            if (length < 0.00001f) continue; // point en double (fermeture du trac√©)
 
             Vector3 u = edge / length;
             Vector3 n = Vector3.Cross(up, u).normalized;
@@ -282,7 +282,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
         return walls;
     }
 
-    // Face d'une coupe plane = section du g‚teau par le plan (respecte les creux et les formes concaves)
+    // Face d'une coupe plane = section du g√¢teau par le plan (respecte les creux et les formes concaves)
     private List<Triangle3D> BuildSectionCap(List<Triangle3D> sourceTris, Vector3 planePoint, Vector3 planeNormal)
     {
         Vector3 helper = Mathf.Abs(planeNormal.y) < 0.99f ? Vector3.up : Vector3.right;
@@ -355,7 +355,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
     // ASSEMBLAGE ET ORIENTATION DES MAILLAGES
     // =================================================================
 
-    private Mesh AssembleMeshWithOrientation(List<Triangle3D> surfaceTris, List<Triangle3D> seamWalls, Vector3 targetCenter, bool isMainPavÈ, string name, bool wallsPreOriented = false)
+    private Mesh AssembleMeshWithOrientation(List<Triangle3D> surfaceTris, List<Triangle3D> seamWalls, Vector3 targetCenter, bool isMainPav√©, string name, bool wallsPreOriented = false)
     {
         List<Vector3> verts = new List<Vector3>();
         List<int> tris = new List<int>();
@@ -370,15 +370,15 @@ public class UnifiedMeshSplitter : MonoBehaviour
         foreach (var w in seamWalls)
         {
             Triangle3D oriented;
-            if (wallsPreOriented) oriented = isMainPavÈ ? w : new Triangle3D(w.a, w.c, w.b);
-            else oriented = OrientSeamWall(w, targetCenter, isMainPavÈ);
+            if (wallsPreOriented) oriented = isMainPav√© ? w : new Triangle3D(w.a, w.c, w.b);
+            else oriented = OrientSeamWall(w, targetCenter, isMainPav√©);
 
             int idx = verts.Count;
             verts.Add(oriented.a); verts.Add(oriented.b); verts.Add(oriented.c);
             tris.Add(idx); tris.Add(idx + 1); tris.Add(idx + 2);
         }
 
-        // Index 32 bits : un g‚teau trËs dÈcoupÈ peut dÈpasser 65 535 sommets (limite par dÈfaut)
+        // Index 32 bits : un g√¢teau tr√®s d√©coup√© peut d√©passer 65 535 sommets (limite par d√©faut)
         Mesh m = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
         m.vertices = verts.ToArray();
         m.triangles = tris.ToArray();
@@ -387,7 +387,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
         return m;
     }
 
-    private Triangle3D OrientSeamWall(Triangle3D tri, Vector3 targetCenter, bool isMainPavÈ)
+    private Triangle3D OrientSeamWall(Triangle3D tri, Vector3 targetCenter, bool isMainPav√©)
     {
         Vector3 triCenter = (tri.a + tri.b + tri.c) / 3f;
         Vector3 norm = Vector3.Cross(tri.b - tri.a, tri.c - tri.a);
@@ -395,7 +395,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
 
         float dot = Vector3.Dot(norm, dirToCenter);
 
-        if (isMainPavÈ)
+        if (isMainPav√©)
         {
             if (dot < 0) return new Triangle3D(tri.a, tri.c, tri.b);
         }
@@ -408,7 +408,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
     }
 
     // =================================================================
-    // SUBDIVISION ET D…COUPE PLANAIRE
+    // SUBDIVISION ET D√âCOUPE PLANAIRE
     // =================================================================
 
     private struct Triangle3D
@@ -417,9 +417,9 @@ public class UnifiedMeshSplitter : MonoBehaviour
         public Triangle3D(Vector3 a, Vector3 b, Vector3 c) { this.a = a; this.b = b; this.c = c; }
     }
 
-    // Comme SubdivideTrianglesByPlanes, mais un triangle n'est coupÈ que par les cÙtÈs du dessin qui le
-    // touchent (test des boÓtes 2D). Couper par les droites infinies multipliait les triangles sur tout
-    // le g‚teau : sur un g‚teau rond (beaucoup de faces), le maillage dÈpassait la limite de sommets.
+    // Comme SubdivideTrianglesByPlanes, mais un triangle n'est coup√© que par les c√¥t√©s du dessin qui le
+    // touchent (test des bo√Ætes 2D). Couper par les droites infinies multipliait les triangles sur tout
+    // le g√¢teau : sur un g√¢teau rond (beaucoup de faces), le maillage d√©passait la limite de sommets.
     private List<Triangle3D> SubdivideTrianglesBySegments(List<Triangle3D> inputTris, List<Vector3> pts, Vector3 axis)
     {
         List<Triangle3D> current = new List<Triangle3D>(inputTris);
@@ -720,9 +720,9 @@ public class UnifiedMeshSplitter : MonoBehaviour
             col.sharedMesh = mainMesh;
         }
 
-        GameObject cutPieceObj = new GameObject($"PavÈPiece_{cutType}");
+        GameObject cutPieceObj = new GameObject($"Pav√©Piece_{cutType}");
 
-        // Attribution du layer "Cake" ‡ la nouvelle part dÈcoupÈe
+        // Attribution du layer "Cake" √† la nouvelle part d√©coup√©e
         int cakeLayer = GetCakeLayerIndex();
         if (cakeLayer != -1)
         {
@@ -730,7 +730,7 @@ public class UnifiedMeshSplitter : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning($"UnifiedMeshSplitter : Le layer '{targetLayerName}' n'existe pas dans les paramËtres du projet !");
+            Debug.LogWarning($"UnifiedMeshSplitter : Le layer '{targetLayerName}' n'existe pas dans les param√®tres du projet !");
         }
 
         cutPieceObj.transform.SetParent(transform.parent, false);

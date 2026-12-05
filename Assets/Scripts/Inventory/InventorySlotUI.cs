@@ -6,12 +6,12 @@ using UnityEngine.UI;
 // quand sa déco est sélectionnée.
 public class InventorySlotUI : MonoBehaviour
 {
-    public Image iconDisplay; // Glisse ton ItemIcon ici dans l'inspecteur
+    [SerializeField] private Image iconDisplay; // Glisse ton ItemIcon ici dans l'inspecteur
 
     [Tooltip("Fond de la case (optionnel) : change de couleur quand la déco est sélectionnée")]
-    public Image background;
-    public Color normalColor = Color.white;
-    public Color selectedColor = new Color(1f, 0.72f, 0.8f, 1f);
+    [SerializeField] private Image background;
+    [SerializeField] private Color normalColor = Color.white;
+    [SerializeField] private Color selectedColor = new Color(1f, 0.72f, 0.8f, 1f);
 
     private DecorationItem currentItem; // L'objet stocké dans cette case
 

@@ -29,7 +29,7 @@ public class BakeStepManager : MonoBehaviour
     }
 
     [Header("Étapes (dans l'ordre : Sculptage, Glaçage, Déco)")]
-    public StepInfo[] steps = new StepInfo[3]
+    [SerializeField] private StepInfo[] steps = new StepInfo[3]
     {
         new StepInfo { title = "Sculptage", instruction = "Sculpte la forme du gâteau" },
         new StepInfo { title = "Glaçage", instruction = "Choisis une couleur puis clique sur le gâteau" },
@@ -38,18 +38,18 @@ public class BakeStepManager : MonoBehaviour
 
     [Header("Interface")]
     [Tooltip("Texte de l'étape dans le bandeau du haut (ex : Étape 1/3 · Sculptage)")]
-    public TextMeshProUGUI stepText;
+    [SerializeField] private TextMeshProUGUI stepText;
     [Tooltip("Texte de la consigne en bas de l'écran")]
-    public TextMeshProUGUI instructionText;
+    [SerializeField] private TextMeshProUGUI instructionText;
     [Tooltip("Bouton Next Step (caché à la dernière étape)")]
-    public GameObject nextButton;
+    [SerializeField] private GameObject nextButton;
     [Tooltip("Bouton Finish (affiché seulement à la dernière étape)")]
-    public GameObject finishButton;
+    [SerializeField] private GameObject finishButton;
 
     [Header("Fin de partie")]
-    public string scoreSceneName = "UI-Score";
+    [SerializeField] private string scoreSceneName = "UI-Score";
     [Tooltip("Scène de fin du mode Libre (présentation de la création)")]
-    public string creationSceneName = "UI-Creation";
+    [SerializeField] private string creationSceneName = "UI-Creation";
 
     public BakeStep CurrentStep { get; private set; } = BakeStep.Sculptage;
     public bool IsFinished { get; private set; }

@@ -1,6 +1,6 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
-// La liste de tes catégories (tu peux en ajouter autant que tu veux ici)
+// La liste de tes catÃ©gories (tu peux en ajouter autant que tu veux ici)
 public enum ItemCategory
 {
     Fruits,
@@ -16,6 +16,6 @@ public class DecorationItem : ScriptableObject
     public Sprite icon;
     public GameObject prefab3D;
 
-    // La nouvelle case qui apparaîtra dans Unity
+    // La nouvelle case qui apparaÃ®tra dans Unity
     public ItemCategory category;
 }

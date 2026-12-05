@@ -1,17 +1,17 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class BoutiqueCameraIntro : MonoBehaviour
 {
-    [Header("Points de trajet de la caméra")]
-    [Tooltip("Position de départ (plan large ou extérieur de la boutique)")]
-    public Transform startPoint;
+    [Header("Points de trajet de la camÃ©ra")]
+    [Tooltip("Position de dÃ©part (plan large ou extÃ©rieur de la boutique)")]
+    [SerializeField] private Transform startPoint;
     [Tooltip("Position finale (face au comptoir / client)")]
-    public Transform targetPoint;
+    [SerializeField] private Transform targetPoint;
 
-    [Header("Paramètres du zoom")]
-    public float transitionDuration = 2.0f;
-    public float startFOV = 70f;
-    public float targetFOV = 55f;
+    [Header("ParamÃ¨tres du zoom")]
+    [SerializeField] private float transitionDuration = 2.0f;
+    [SerializeField] private float startFOV = 70f;
+    [SerializeField] private float targetFOV = 55f;
 
     private Camera cam;
     private float elapsedTime = 0f;
@@ -21,11 +21,11 @@ public class BoutiqueCameraIntro : MonoBehaviour
     {
         cam = GetComponent<Camera>();
 
-        // Garde le curseur visible et libre pour cliquer sur les boutons/ingrédients
+        // Garde le curseur visible et libre pour cliquer sur les boutons/ingrÃ©dients
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        // Place la caméra au point de départ dès le chargement de la scène
+        // Place la camÃ©ra au point de dÃ©part dÃ¨s le chargement de la scÃ¨ne
         if (startPoint != null)
         {
             transform.position = startPoint.position;
@@ -46,14 +46,14 @@ public class BoutiqueCameraIntro : MonoBehaviour
         elapsedTime += Time.deltaTime;
         float rawProgress = Mathf.Clamp01(elapsedTime / transitionDuration);
 
-        // SmoothStep adoucit le démarrage et freine naturellement à l'arrivée
+        // SmoothStep adoucit le dÃ©marrage et freine naturellement Ã  l'arrivÃ©e
         float smoothProgress = Mathf.SmoothStep(0f, 1f, rawProgress);
 
-        // Déplacement et orientation progressifs
+        // DÃ©placement et orientation progressifs
         transform.position = Vector3.Lerp(startPoint.position, targetPoint.position, smoothProgress);
         transform.rotation = Quaternion.Slerp(startPoint.rotation, targetPoint.rotation, smoothProgress);
 
-        // Zoom optique progressif (réduction du champ de vision)
+        // Zoom optique progressif (rÃ©duction du champ de vision)
         if (cam != null)
         {
             cam.fieldOfView = Mathf.Lerp(startFOV, targetFOV, smoothProgress);

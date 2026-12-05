@@ -16,13 +16,13 @@ public class FrostingPaletteUI : MonoBehaviour
     }
 
     public FrostingManager frosting;
-    public Swatch[] swatches = new Swatch[0];
+    [SerializeField] private Swatch[] swatches = new Swatch[0];
 
     [Tooltip("Texte qui affiche la couleur choisie")]
-    public TextMeshProUGUI selectedLabel;
+    [SerializeField] private TextMeshProUGUI selectedLabel;
 
-    public Color ringNormal = new Color32(113, 89, 80, 255);
-    public Color ringSelected = new Color32(245, 143, 164, 255);
+    [SerializeField] private Color ringNormal = new Color32(113, 89, 80, 255);
+    [SerializeField] private Color ringSelected = new Color32(245, 143, 164, 255);
 
     public int SelectedIndex { get; private set; }
 

@@ -1,4 +1,4 @@
-
+﻿
 using Genies.Sdk;
 using UnityEngine;
 using System.Collections.Generic;
@@ -19,29 +19,29 @@ public class NPCManager : MonoBehaviour
     }
 
     [Header("Customer Points")]
-    public Transform spawnPoint;
-    public Transform checkoutPoint;
-    public Transform exitPoint;
+    [SerializeField] private Transform spawnPoint;
+    [SerializeField] private Transform checkoutPoint;
+    [SerializeField] private Transform exitPoint;
 
     [Header("Movement")]
-    public float moveSpeed = 2.5f;
-    public float rotationSpeed = 10f;
-    public float arrivalDistance = 0.1f;
+    [SerializeField] private float moveSpeed = 2.5f;
+    [SerializeField] private float rotationSpeed = 10f;
+    [SerializeField] private float arrivalDistance = 0.1f;
 
     [Header("Avatar Settings")]
-    public float avatarScale = 1.75f;
+    [SerializeField] private float avatarScale = 1.75f;
 
     [Tooltip("Nombre d'essais de connexion au service Genies")]
-    public int loginAttempts = 3;
+    [SerializeField] private int loginAttempts = 3;
 
     [Tooltip("Noms des avatars disponibles dans Genies")]
-    public List<string> avatarNames = new List<string>()
+    [SerializeField] private List<string> avatarNames = new List<string>()
     {
         "SatoruGojo",
         "AlexHitchens"
     };
 
-    public CustomerState currentState = CustomerState.Loading;
+    [SerializeField] private CustomerState currentState = CustomerState.Loading;
 
     // Prevenu quand le client arrive au comptoir (affiche la commande dans la Boutique).
     public static event System.Action<NPCManager> OnCustomerArrived;

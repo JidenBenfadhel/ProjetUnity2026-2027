@@ -14,7 +14,7 @@ public class FrostingManager : MonoBehaviour
     public static event System.Action<Color> OnFrostingApplied;
 
     [Header("Paramètres de glaçage")]
-    public Color currentColor = new Color(0.98f, 0.95f, 0.88f);
+    [SerializeField] private Color currentColor = new Color(0.98f, 0.95f, 0.88f);
 
     [Tooltip("Brillance du glaçage (0 = mat, 1 = miroir)")]
     [Range(0f, 1f)] public float smoothness = 0.65f;

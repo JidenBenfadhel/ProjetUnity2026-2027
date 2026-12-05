@@ -128,7 +128,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6067996}
-  - component: {fileID: 6067997}
   m_Layer: 8
   m_Name: CheeseCakeSlices
   m_TagString: Untagged
@@ -162,20 +161,6 @@ Transform:
   - {fileID: 287704042}
   m_Father: {fileID: 1073149014}
   m_LocalEulerAnglesHint: {x: 0, y: -151.03401, z: 0}
---- !u!114 &6067997
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6067995}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: afd7540f25a044d2296d1a6a5467db45, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  slicePrefab: {fileID: 1858327878}
-  sliceCount: 7
 --- !u!4 &20369741 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4417792155706598, guid: 5e6527792754e41d48aec14c1dafd8af, type: 3}
@@ -28794,11 +28779,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7b9e9044605a04568a0c9d41cebd7913, type: 3}
---- !u!1 &1858327878 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1714831991546838, guid: 7989684eaf7d44a699019d7be7625a2d, type: 3}
-  m_PrefabInstance: {fileID: 324988325}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1858327879 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4053672944190216, guid: 7989684eaf7d44a699019d7be7625a2d, type: 3}

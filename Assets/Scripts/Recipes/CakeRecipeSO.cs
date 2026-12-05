@@ -17,7 +17,7 @@ public class CakeRecipeSO : ScriptableObject
     }
 
     [Header("Infos")]
-    public string recipeName;
+    [SerializeField] private string recipeName;
 
     [Tooltip("Fiche recette affichée à l'écran (Boutique + miniature dans Travail)")]
     public Sprite recipeImage;
@@ -27,19 +27,19 @@ public class CakeRecipeSO : ScriptableObject
 
     [Header("Sculptage")]
     public CakeShape expectedShape = CakeShape.CylindreStandard;
-    public string shapeDescription;
+    [SerializeField] private string shapeDescription;
 
     [Header("Glaçage")]
     [Tooltip("La couleur du glaçage attendue")]
     public Color expectedFrostingColor = Color.white;
-    public string frostingColorName;
+    [SerializeField] private string frostingColorName;
 
     [Header("Décorations")]
     [Tooltip("Décorations attendues sur le gâteau")]
     public List<DecorationItem> requiredToppings = new List<DecorationItem>();
 
     [TextArea]
-    public string decorationDescription;
+    [SerializeField] private string decorationDescription;
 
     // Nom à afficher (nom du fichier si le nom n'est pas rempli)
     public string DisplayName => string.IsNullOrEmpty(recipeName) ? name : recipeName;

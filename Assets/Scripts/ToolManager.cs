@@ -8,7 +8,7 @@ public enum ToolType { Glacage, Decoration, Sculptage, Aucun }
 // (les cases de l'inventaire s'en servent pour se mettre en surbrillance).
 public class ToolManager : MonoBehaviour
 {
-    public static ToolManager Instance;
+    public static ToolManager Instance { get; private set; }
 
     // Déco choisie dans l'inventaire (null = aucune)
     public static event System.Action<GameObject> OnDecorationSelected;

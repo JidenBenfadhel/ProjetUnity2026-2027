@@ -6,10 +6,10 @@ using UnityEngine.SceneManagement;
 public class PauseScreenUI : MonoBehaviour
 {
     [Tooltip("EventSystem de la scène de pause (désactivé si le jeu en a déjà un)")]
-    public GameObject ownEventSystem;
+    [SerializeField] private GameObject ownEventSystem;
 
     [Tooltip("Scène chargée par le bouton Menu principal")]
-    public string mainMenuSceneName = "UI-Menu-Principal";
+    [SerializeField] private string mainMenuSceneName = "UI-Menu-Principal";
 
     private void Awake()
     {
@@ -53,9 +53,6 @@ public class PauseScreenUI : MonoBehaviour
 
     public void Quit()
     {
-        Application.Quit();
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#endif
+        GameManager.QuitGame();
     }
 }

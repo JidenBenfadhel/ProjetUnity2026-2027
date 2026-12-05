@@ -23,10 +23,10 @@ public class RecipeSelector : MonoBehaviour
     }
 
     [Header("Niveaux de difficulté (du plus facile au plus difficile)")]
-    public List<DifficultyLevel> levels = new List<DifficultyLevel>();
+    [SerializeField] private List<DifficultyLevel> levels = new List<DifficultyLevel>();
 
     [Tooltip("Nombre de commandes à terminer avant de passer au niveau suivant")]
-    public int ordersPerLevel = 3;
+    [SerializeField] private int ordersPerLevel = 3;
 
     // ----- Mémoire -----
     public CakeRecipeSO CurrentRecipe { get; private set; }

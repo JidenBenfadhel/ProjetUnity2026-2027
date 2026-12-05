@@ -1,10 +1,10 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using UnityEngine;
 
 public enum CutType
 {
-    SingleFaceExtrusion, // 1. Dessin 2D extrudé à travers le pavé
-    ObliquePlaneCut,     // 2. Plan oblique séparant le pavé en deux
+    SingleFaceExtrusion, // 1. Dessin 2D extrudÃ© Ã  travers le pavÃ©
+    ObliquePlaneCut,     // 2. Plan oblique sÃ©parant le pavÃ© en deux
     General3DPath        // 3. Forme 3D quelconque (Convex Hull 3D)
 }
 
@@ -68,7 +68,7 @@ public static class CuttingSolidBuilder
 
         if (hullMesh == null)
         {
-            Debug.LogWarning("[CuttingSolidBuilder] Échec de la Convex Hull 3D (points coplanaires ou colinéaires).");
+            Debug.LogWarning("[CuttingSolidBuilder] Ã‰chec de la Convex Hull 3D (points coplanaires ou colinÃ©aires).");
         }
 
         return hullMesh;
@@ -292,7 +292,7 @@ public static class CuttingSolidBuilder
     }
 
     // =================================================================
-    // ORIENTATION CORRECTE DE TOUTES LES NORMALES VERS L'EXTÉRIEUR
+    // ORIENTATION CORRECTE DE TOUTES LES NORMALES VERS L'EXTÃ‰RIEUR
     // =================================================================
 
     private static void EnsureOutwardNormals(Mesh m)
@@ -300,7 +300,7 @@ public static class CuttingSolidBuilder
         Vector3[] verts = m.vertices;
         int[] tris = m.triangles;
 
-        // Utilisation du centroïde volumétrique réel (moyenne exacte des sommets)
+        // Utilisation du centroÃ¯de volumÃ©trique rÃ©el (moyenne exacte des sommets)
         Vector3 centroid = GetCentroid(new List<Vector3>(verts));
 
         for (int i = 0; i < tris.Length; i += 3)
@@ -312,8 +312,8 @@ public static class CuttingSolidBuilder
             Vector3 norm = Vector3.Cross(v1 - v0, v2 - v0).normalized;
             Vector3 faceCenter = (v0 + v1 + v2) / 3f;
 
-            // Le vecteur (faceCenter - centroid) pointe STRICTEMENT vers l'extérieur.
-            // Si le produit scalaire est négatif, la normale pointait vers l'intérieur : on inverse le winding.
+            // Le vecteur (faceCenter - centroid) pointe STRICTEMENT vers l'extÃ©rieur.
+            // Si le produit scalaire est nÃ©gatif, la normale pointait vers l'intÃ©rieur : on inverse le winding.
             if (Vector3.Dot(norm, faceCenter - centroid) < 0)
             {
                 int temp = tris[i];
@@ -327,7 +327,7 @@ public static class CuttingSolidBuilder
     }
 
     // =================================================================
-    // UTILS GÉOMÉTRIQUES & TRIANGULATION 2D
+    // UTILS GÃ‰OMÃ‰TRIQUES & TRIANGULATION 2D
     // =================================================================
 
     private static List<Vector3> EnsureClosedLoop(List<Vector3> list)

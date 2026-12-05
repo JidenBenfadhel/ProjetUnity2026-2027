@@ -1,11 +1,11 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 public class InventoryManager : MonoBehaviour
 {
-    public List<DecorationItem> allDecorations;
-    public GameObject inventorySlotPrefab;
-    public Transform inventoryPanel;
+    [SerializeField] private List<DecorationItem> allDecorations;
+    [SerializeField] private GameObject inventorySlotPrefab;
+    [SerializeField] private Transform inventoryPanel;
 
     void Start()
     {
@@ -13,7 +13,7 @@ public class InventoryManager : MonoBehaviour
         GenerateInventory(0);
     }
 
-    // Cette fonction sera maintenant appel�e par tes boutons
+    // Cette fonction sera maintenant appelée par tes boutons
     public void GenerateInventory(int categoryIndex)
     {
         foreach (Transform child in inventoryPanel)

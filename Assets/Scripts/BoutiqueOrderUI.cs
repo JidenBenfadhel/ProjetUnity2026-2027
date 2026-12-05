@@ -9,20 +9,20 @@ public class BoutiqueOrderUI : MonoBehaviour
 {
     [Header("Interface")]
     [Tooltip("Panneau de la commande (fond assombri + recette + bouton), caché au départ")]
-    public GameObject orderPanel;
+    [SerializeField] private GameObject orderPanel;
 
     [Tooltip("Image qui affiche la fiche recette")]
     public Image recipeImage;
 
     [Tooltip("Contenu qui fait un petit effet de zoom à l'apparition (optionnel)")]
-    public RectTransform popContent;
+    [SerializeField] private RectTransform popContent;
 
     [Header("Scène suivante")]
-    public string bakeSceneName = "Travail";
+    [SerializeField] private string bakeSceneName = "Travail";
 
     [Header("Sécurité")]
     [Tooltip("Si aucun client n'arrive (ex : pas de connexion Genies), la commande s'affiche quand même après ce délai (en secondes). 0 = jamais.")]
-    public float fallbackDelay = 20f;
+    [SerializeField] private float fallbackDelay = 20f;
 
     private bool shown = false;
 

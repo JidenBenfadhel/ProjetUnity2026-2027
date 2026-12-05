@@ -18,10 +18,10 @@ public class ToppingPlacer : MonoBehaviour
 
     [Header("Ajustements de placement")]
     [Tooltip("Petit décalage pour éviter que l'objet s'enfonce dans le gâteau")]
-    public float spawnOffset = 0.02f;
+    [SerializeField] private float spawnOffset = 0.02f;
 
     [Tooltip("Taille des décos posées (plus grande dimension, en unités Unity)")]
-    public float toppingSize = 0.35f;
+    [SerializeField] private float toppingSize = 0.35f;
 
     private struct PlacedTopping
     {

@@ -6,21 +6,21 @@ public class RecipeViewer : MonoBehaviour
 {
     [Header("Miniature (en haut de l'écran)")]
     [Tooltip("Image de la miniature cliquable")]
-    public Image thumbnailImage;
+    [SerializeField] private Image thumbnailImage;
 
     [Header("Affichage en grand")]
     [Tooltip("Panneau qui contient la recette en grand (désactivé au départ)")]
-    public GameObject recipePanel;
+    [SerializeField] private GameObject recipePanel;
 
     [Tooltip("Image qui affiche la recette en grand")]
-    public Image fullRecipeImage;
+    [SerializeField] private Image fullRecipeImage;
 
     [Header("Recette (utilisée seulement s'il n'y a pas de RecipeSelector)")]
-    public Sprite recipeSprite;
+    [SerializeField] private Sprite recipeSprite;
 
     [Header("Option")]
     [Tooltip("Touche pour ouvrir/fermer la recette")]
-    public Key toggleKey = Key.R;
+    [SerializeField] private Key toggleKey = Key.R;
 
     private void Start()
     {

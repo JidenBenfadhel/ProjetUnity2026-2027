@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -12,25 +12,25 @@ public class MeshSegmentDrawer : MonoBehaviour
         SimpleCut
     }
 
-    [Header("Références")]
-    public UnifiedMeshSplitter meshSplitter;
-    public Material lineMaterial;
+    [Header("RÃ©fÃ©rences")]
+    [SerializeField] private UnifiedMeshSplitter meshSplitter;
+    [SerializeField] private Material lineMaterial;
 
     [Header("Filtrage")]
-    [Tooltip("Layer ciblé pour le tracé et la découpe (ex: Cake)")]
-    public LayerMask targetLayer;
+    [Tooltip("Layer ciblÃ© pour le tracÃ© et la dÃ©coupe (ex: Cake)")]
+    [SerializeField] private LayerMask targetLayer;
 
     [Header("Configuration")]
-    public float lineThickness = 0.015f;
-    public float vertexSnapThreshold = 0.05f;
-    public float edgeSnapThreshold = 0.04f;
-    public float minSimpleCutLength = 0.01f;
+    [SerializeField] private float lineThickness = 0.015f;
+    [SerializeField] private float vertexSnapThreshold = 0.05f;
+    [SerializeField] private float edgeSnapThreshold = 0.04f;
+    [SerializeField] private float minSimpleCutLength = 0.01f;
 
     [Header("Contraintes Simple Cut")]
-    [Tooltip("Angle maximal autorisé entre la face du point 1 et celle du point 2 (en degrés).")]
-    public float maxPlaneAngleTolerance = 5f;
-    [Tooltip("Écart maximal de hauteur autorisé par rapport au plan du point 1 (en espace local).")]
-    public float maxPlaneDistanceTolerance = 0.01f;
+    [Tooltip("Angle maximal autorisÃ© entre la face du point 1 et celle du point 2 (en degrÃ©s).")]
+    [SerializeField] private float maxPlaneAngleTolerance = 5f;
+    [Tooltip("Ã‰cart maximal de hauteur autorisÃ© par rapport au plan du point 1 (en espace local).")]
+    [SerializeField] private float maxPlaneDistanceTolerance = 0.01f;
 
     private List<Vector3> chainPoints = new List<Vector3>();
     // Nombre de points deja poses dans le trace en cours (utilise par SculptToolsUI)
@@ -45,12 +45,12 @@ public class MeshSegmentDrawer : MonoBehaviour
     private bool isHoveringValidPlane = true;
 
     [Header("Activation UI")]
-    public CutDrawMode currentMode = CutDrawMode.None;
+    [SerializeField] private CutDrawMode currentMode = CutDrawMode.None;
     public bool disableAfterCut = true;
 
     private void Start()
     {
-        // Si aucun layer n'a été sélectionné dans l'inspecteur, on récupère "Cake" par défaut
+        // Si aucun layer n'a Ã©tÃ© sÃ©lectionnÃ© dans l'inspecteur, on rÃ©cupÃ¨re "Cake" par dÃ©faut
         if (targetLayer.value == 0)
         {
             int cakeLayer = LayerMask.NameToLayer("Cake");
@@ -60,17 +60,17 @@ public class MeshSegmentDrawer : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning("MeshSegmentDrawer : Le layer 'Cake' n'existe pas dans les paramètres du projet !");
+                Debug.LogWarning("MeshSegmentDrawer : Le layer 'Cake' n'existe pas dans les paramÃ¨tres du projet !");
             }
         }
     }
 
     // =================================================================
-    // MÉTHODES À APPELER DEPUIS LES BOUTONS DU CANVAS
+    // MÃ‰THODES Ã€ APPELER DEPUIS LES BOUTONS DU CANVAS
     // =================================================================
 
     /// <summary>
-    /// Bouton 1 : Active / Désactive le mode dessin libre (polygone 2D ou forme 3D).
+    /// Bouton 1 : Active / DÃ©sactive le mode dessin libre (polygone 2D ou forme 3D).
     /// </summary>
     public void ToggleDrawing()
     {
@@ -83,7 +83,7 @@ public class MeshSegmentDrawer : MonoBehaviour
     }
 
     /// <summary>
-    /// Bouton 2 : Active / Désactive le mode Simple Cut (2 points max sur un même plan).
+    /// Bouton 2 : Active / DÃ©sactive le mode Simple Cut (2 points max sur un mÃªme plan).
     /// </summary>
     public void ToggleSimpleCut()
     {
@@ -109,7 +109,7 @@ public class MeshSegmentDrawer : MonoBehaviour
     {
         if (currentMode == CutDrawMode.None) return;
 
-        // Empêcher de dessiner à travers les boutons ou éléments du Canvas
+        // EmpÃªcher de dessiner Ã  travers les boutons ou Ã©lÃ©ments du Canvas
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
             return;
@@ -145,11 +145,11 @@ public class MeshSegmentDrawer : MonoBehaviour
     {
         if (!hasValidPoint) return;
 
-        // Tout le tracé est dans le repère du gâteau : il suit le gâteau quand le plateau tourne
+        // Tout le tracÃ© est dans le repÃ¨re du gÃ¢teau : il suit le gÃ¢teau quand le plateau tourne
         Vector3 currentLocal = CurrentLocalPoint();
         float distToStartLocal = chainPoints.Count > 0 ? Vector3.Distance(currentLocal, chainPoints[0]) : float.MaxValue;
 
-        // Prévisualisation du tracé
+        // PrÃ©visualisation du tracÃ©
         if (chainPoints.Count > 0 && previewLine != null)
         {
             Vector3 startPos = chainPoints[chainPoints.Count - 1];
@@ -206,14 +206,14 @@ public class MeshSegmentDrawer : MonoBehaviour
     }
 
     // =================================================================
-    // MODE 2 : SIMPLE CUT (2 POINTS MAX SUR LE MÊME PLAN)
+    // MODE 2 : SIMPLE CUT (2 POINTS MAX SUR LE MÃŠME PLAN)
     // =================================================================
 
     private void HandleSimpleCut()
     {
         Vector3 currentLocal = CurrentLocalPoint();
 
-        // Prévisualisation du segment entre P1 et P2
+        // PrÃ©visualisation du segment entre P1 et P2
         if (chainPoints.Count == 1 && previewLine != null)
         {
             previewLine.SetPosition(0, chainPoints[0]);
@@ -226,7 +226,7 @@ public class MeshSegmentDrawer : MonoBehaviour
             }
             else
             {
-                // Indique visuellement que le curseur a quitté le plan initial
+                // Indique visuellement que le curseur a quittÃ© le plan initial
                 previewLine.startColor = Color.gray;
                 previewLine.endColor = Color.gray;
             }
@@ -244,7 +244,7 @@ public class MeshSegmentDrawer : MonoBehaviour
                 chainNormals.Add(CurrentLocalNormal());
                 CreatePreviewLine(currentLocal);
             }
-            // 2e point (P2) : autorisé uniquement s'il est sur le même plan que P1
+            // 2e point (P2) : autorisÃ© uniquement s'il est sur le mÃªme plan que P1
             else if (chainPoints.Count == 1)
             {
                 if (!isHoveringValidPlane) return;
@@ -260,8 +260,8 @@ public class MeshSegmentDrawer : MonoBehaviour
 
                 if (cutPlaneNormal.sqrMagnitude > 0.0001f)
                 {
-                    // Construction d'un 3e point virtuel dans le plan de coupe (vers l'intérieur du pavé)
-                    // pour déclencher automatiquement ObliquePlaneCut dans CuttingSolidBuilder
+                    // Construction d'un 3e point virtuel dans le plan de coupe (vers l'intÃ©rieur du pavÃ©)
+                    // pour dÃ©clencher automatiquement ObliquePlaneCut dans CuttingSolidBuilder
                     Vector3 midPoint = (p1 + p2) * 0.5f;
                     Vector3 virtualP3 = midPoint - surfaceNormal * 0.5f;
 
@@ -280,7 +280,7 @@ public class MeshSegmentDrawer : MonoBehaviour
         }
     }
 
-    // ---- Repère du gâteau (le tracé est mémorisé en coordonnées locales) ----
+    // ---- RepÃ¨re du gÃ¢teau (le tracÃ© est mÃ©morisÃ© en coordonnÃ©es locales) ----
 
     private Vector3 CurrentLocalPoint()
     {
@@ -307,7 +307,7 @@ public class MeshSegmentDrawer : MonoBehaviour
     }
 
     // =================================================================
-    // RAYCAST & VÉRIFICATION DE PLAN
+    // RAYCAST & VÃ‰RIFICATION DE PLAN
     // =================================================================
 
     private void UpdateSurfacePoint()
@@ -324,7 +324,7 @@ public class MeshSegmentDrawer : MonoBehaviour
                 Vector3 localHit = meshSplitter.transform.InverseTransformPoint(hit.point);
                 Vector3 localNorm = meshSplitter.transform.InverseTransformDirection(hit.normal).normalized;
 
-                // En mode SimpleCut, vérifier que le point survolé appartient strictement au plan du point 1
+                // En mode SimpleCut, vÃ©rifier que le point survolÃ© appartient strictement au plan du point 1
                 if (currentMode == CutDrawMode.SimpleCut && chainPoints.Count == 1)
                 {
                     Vector3 firstLocalPos = chainPoints[0];
@@ -404,7 +404,7 @@ public class MeshSegmentDrawer : MonoBehaviour
     private void CreatePreviewLine(Vector3 startPoint)
     {
         GameObject lineObj = new GameObject("PreviewLine");
-        lineObj.transform.SetParent(meshSplitter.transform, false); // le trait tourne avec le gâteau
+        lineObj.transform.SetParent(meshSplitter.transform, false); // le trait tourne avec le gÃ¢teau
         previewLine = lineObj.AddComponent<LineRenderer>();
         ConfigureLineRenderer(previewLine);
         previewLine.SetPosition(0, startPoint);
@@ -414,7 +414,7 @@ public class MeshSegmentDrawer : MonoBehaviour
     private void CreateFinalSegment(Vector3 startPoint, Vector3 endPoint)
     {
         GameObject lineObj = new GameObject("Segment_" + createdSegments.Count);
-        lineObj.transform.SetParent(meshSplitter.transform, false); // le trait tourne avec le gâteau
+        lineObj.transform.SetParent(meshSplitter.transform, false); // le trait tourne avec le gÃ¢teau
         LineRenderer lr = lineObj.AddComponent<LineRenderer>();
         ConfigureLineRenderer(lr);
         lr.SetPosition(0, startPoint);
@@ -424,7 +424,7 @@ public class MeshSegmentDrawer : MonoBehaviour
 
     private void ConfigureLineRenderer(LineRenderer lr)
     {
-        lr.useWorldSpace = false; // positions dans le repère du gâteau
+        lr.useWorldSpace = false; // positions dans le repÃ¨re du gÃ¢teau
         lr.startWidth = lineThickness;
         lr.endWidth = lineThickness;
         lr.startColor = Color.red;

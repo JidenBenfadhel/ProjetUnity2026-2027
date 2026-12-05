@@ -1,17 +1,17 @@
-using UnityEngine;
-using UnityEngine.SceneManagement; // Indispensable pour changer de scËne
+Ôªøusing UnityEngine;
+using UnityEngine.SceneManagement; // Indispensable pour changer de sc√®ne
 
 public class MainMenuUI : MonoBehaviour
 {
     [Header("Panneaux UI")]
-    public GameObject mainMenuPanel;
-    public GameObject modeSelectionPanel;
+    [SerializeField] private GameObject mainMenuPanel;
+    [SerializeField] private GameObject modeSelectionPanel;
 
-    [Header("ScËnes ‡ charger")]
-    [Tooltip("…cris le nom exact de la scËne du mode Challenge")]
-    public string challengeSceneName = "Boutique";
-    [Tooltip("…cris le nom exact de la scËne du mode Libre (optionnel pour l'instant)")]
-    public string freeSceneName = "";
+    [Header("Sc√®nes √† charger")]
+    [Tooltip("√âcris le nom exact de la sc√®ne du mode Challenge")]
+    [SerializeField] private string challengeSceneName = "Boutique";
+    [Tooltip("√âcris le nom exact de la sc√®ne du mode Libre (optionnel pour l'instant)")]
+    [SerializeField] private string freeSceneName = "";
 
     private void Start()
     {
@@ -46,7 +46,7 @@ public class MainMenuUI : MonoBehaviour
         if (GameManager.Instance != null)
         {
             GameManager.Instance.SetGameMode(GameManager.GameMode.Libre);
-            // Pas de boutique en mode Libre : on passe directement ‡ la prÈparation du g‚teau
+            // Pas de boutique en mode Libre : on passe directement √† la pr√©paration du g√¢teau
             GameManager.Instance.ChangeState(GameManager.GameState.Gateau);
         }
 
@@ -64,23 +64,19 @@ public class MainMenuUI : MonoBehaviour
             GameManager.Instance.ChangeState(GameManager.GameState.Client);
         }
 
-        // Charge la scËne renseignÈe dans l'Inspector
+        // Charge la sc√®ne renseign√©e dans l'Inspector
         if (!string.IsNullOrEmpty(challengeSceneName))
         {
             SceneManager.LoadScene(challengeSceneName);
         }
         else
         {
-            Debug.LogWarning("Aucun nom de scËne renseignÈ pour le mode Challenge !");
+            Debug.LogWarning("Aucun nom de sc√®ne renseign√© pour le mode Challenge !");
         }
     }
 
     public void QuitGame()
     {
-        Application.Quit();
-
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#endif
+        GameManager.QuitGame();
     }
 }   

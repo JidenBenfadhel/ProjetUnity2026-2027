@@ -8,13 +8,13 @@ public class PlateRotator : MonoBehaviour
 {
     [Header("Rotation")]
     [Tooltip("Degrés de rotation par pixel de déplacement de la souris")]
-    public float rotationSpeed = 0.4f;
+    [SerializeField] private float rotationSpeed = 0.4f;
 
     [Header("Zoom (champ de vision de la caméra)")]
-    public bool enableZoom = true;
-    public float zoomSpeed = 0.02f;
-    public float minFieldOfView = 25f;
-    public float maxFieldOfView = 60f;
+    [SerializeField] private bool enableZoom = true;
+    [SerializeField] private float zoomSpeed = 0.02f;
+    [SerializeField] private float minFieldOfView = 25f;
+    [SerializeField] private float maxFieldOfView = 60f;
 
     private Camera cam;
 

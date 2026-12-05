@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class BoxMeshGenerator : MonoBehaviour
@@ -23,11 +23,11 @@ public class BoxMeshGenerator : MonoBehaviour
         {
             // Face Avant (+Z)
             new Vector3(-x, -y,  z), new Vector3( x, -y,  z), new Vector3( x,  y,  z), new Vector3(-x,  y,  z),
-            // Face Arrière (-Z)
+            // Face ArriÃ¨re (-Z)
             new Vector3( x, -y, -z), new Vector3(-x, -y, -z), new Vector3(-x,  y, -z), new Vector3( x,  y, -z),
-            // Face Supérieure (+Y)
+            // Face SupÃ©rieure (+Y)
             new Vector3(-x,  y,  z), new Vector3( x,  y,  z), new Vector3( x,  y, -z), new Vector3(-x,  y, -z),
-            // Face Inférieure (-Y)
+            // Face InfÃ©rieure (-Y)
             new Vector3(-x, -y, -z), new Vector3( x, -y, -z), new Vector3( x, -y,  z), new Vector3(-x, -y,  z),
             // Face Droite (+X)
             new Vector3( x, -y,  z), new Vector3( x, -y, -z), new Vector3( x,  y, -z), new Vector3( x,  y,  z),
@@ -41,7 +41,7 @@ public class BoxMeshGenerator : MonoBehaviour
             int vIdx = i * 4;
             int tIdx = i * 6;
 
-            // Enroulement horaire pour pointer les normales vers l'extérieur du volume
+            // Enroulement horaire pour pointer les normales vers l'extÃ©rieur du volume
             triangles[tIdx] = vIdx;
             triangles[tIdx + 1] = vIdx + 1;
             triangles[tIdx + 2] = vIdx + 2;

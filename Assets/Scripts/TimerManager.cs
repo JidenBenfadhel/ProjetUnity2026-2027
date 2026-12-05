@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -6,33 +6,27 @@ public class TimerManager : MonoBehaviour
 {
     [Header("UI - Interface")]
     [Tooltip("Composant texte du chrono (HUD)")]
-    public TextMeshProUGUI timerText;
+    [SerializeField] private TextMeshProUGUI timerText;
 
     [Tooltip("Image de remplissage de la barre (Image Type = Filled, Horizontal)")]
-    public Image timerBar;
+    [SerializeField] private Image timerBar;
 
     [Tooltip("Couleur de la barre selon le temps restant (gauche = vide, droite = plein)")]
-    public Gradient barColor;
+    [SerializeField] private Gradient barColor;
 
-    [Header("Démarrage")]
-    [Tooltip("Lance le chrono dès l'ouverture de la scène (pratique pour tester la scène Travail seule)")]
-    public bool startOnSceneLoad = false;
+    [Header("DÃ©marrage")]
+    [Tooltip("Lance le chrono dÃ¨s l'ouverture de la scÃ¨ne (pratique pour tester la scÃ¨ne Travail seule)")]
+    [SerializeField] private bool startOnSceneLoad = false;
 
-    [Tooltip("Temps utilisé si aucune recette/commande n'est trouvée")]
-    public float defaultTime = 60f;
+    [Tooltip("Temps utilisÃ© si aucune recette/commande n'est trouvÃ©e")]
+    [SerializeField] private float defaultTime = 60f;
 
     private float currentTime;
     private float totalTime;
     private bool isTimerRunning = false;
-    private ClientManager clientManager;
 
     // Temps ecoule depuis le debut de la preparation (en secondes).
     public float ElapsedTime => totalTime - currentTime;
-
-    private void Awake()
-    {
-        clientManager = FindAnyObjectByType<ClientManager>();
-    }
 
     private void OnEnable()
     {
@@ -53,13 +47,13 @@ public class TimerManager : MonoBehaviour
         }
         else if (startOnSceneLoad)
         {
-            Debug.Log("TimerManager : démarrage automatique (Start On Scene Load)");
+            Debug.Log("TimerManager : dÃ©marrage automatique (Start On Scene Load)");
             StartTimer();
         }
         else if (GameManager.Instance != null)
         {
-            // Si l'état "Gateau" a été annoncé AVANT que cette scène soit chargée,
-            // on ne l'a pas reçu : on le vérifie nous-mêmes.
+            // Si l'Ã©tat "Gateau" a Ã©tÃ© annoncÃ© AVANT que cette scÃ¨ne soit chargÃ©e,
+            // on ne l'a pas reÃ§u : on le vÃ©rifie nous-mÃªmes.
             HandleGameStateChanged(GameManager.Instance.CurrentState);
         }
     }
@@ -72,7 +66,7 @@ public class TimerManager : MonoBehaviour
             ScoreData.SetTime(totalTime - currentTime, totalTime);
         }
 
-        Debug.Log("TimerManager : état = " + newState);
+        Debug.Log("TimerManager : Ã©tat = " + newState);
 
         if (newState == GameManager.GameState.Gateau)
         {
@@ -101,15 +95,10 @@ public class TimerManager : MonoBehaviour
         {
             totalTime = RecipeSelector.Instance.CurrentTimeAllowed;
         }
-        // 2) Sinon, temps de la commande du ClientManager
-        else if (clientManager != null && clientManager.currentOrder != null)
-        {
-            totalTime = clientManager.currentOrder.timeAllowed;
-        }
-        // 3) Sinon, temps par défaut
+        // 2) Sinon, temps par dÃ©faut
         else
         {
-            Debug.LogWarning("TimerManager : aucune recette trouvée, temps par défaut utilisé");
+            Debug.LogWarning("TimerManager : aucune recette trouvÃ©e, temps par dÃ©faut utilisÃ©");
             totalTime = defaultTime;
         }
 
@@ -130,7 +119,7 @@ public class TimerManager : MonoBehaviour
             currentTime = 0;
             isTimerRunning = false;
             UpdateTimerUI();
-            Debug.Log("Temps écoulé ! Fin de la préparation.");
+            Debug.Log("Temps Ã©coulÃ© ! Fin de la prÃ©paration.");
 
             if (GameManager.Instance != null)
                 GameManager.Instance.ChangeState(GameManager.GameState.Score);

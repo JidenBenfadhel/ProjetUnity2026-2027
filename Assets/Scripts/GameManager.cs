@@ -1,5 +1,4 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
+ï»¿using UnityEngine;
 using System;
 
 public class GameManager : MonoBehaviour
@@ -7,17 +6,17 @@ public class GameManager : MonoBehaviour
     // Le Singleton : permet d'appeler GameManager.Instance depuis n'importe quel autre script
     public static GameManager Instance { get; private set; }
 
-    // Définition des modes et des états
+    // DÃ©finition des modes et des Ã©tats
     public enum GameMode { Libre, Challenge }
     public enum GameState { Menu, Client, Gateau, Score }
 
     public GameMode CurrentMode { get; private set; }
 
-    // Raccourci : vrai si le joueur est en mode Libre (création sans chrono ni recette)
+    // Raccourci : vrai si le joueur est en mode Libre (crÃ©ation sans chrono ni recette)
     public static bool IsFreeMode => Instance != null && Instance.CurrentMode == GameMode.Libre;
     public GameState CurrentState { get; private set; }
 
-    // Événements (Actions) pour prévenir automatiquement les autres scripts d'un changement
+    // Ã‰vÃ©nements (Actions) pour prÃ©venir automatiquement les autres scripts d'un changement
     public static event Action<GameState> OnGameStateChanged;
     public static event Action<GameMode> OnGameModeChanged;
 
@@ -35,12 +34,12 @@ public class GameManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
-            // Empêche la destruction du Game Manager lors du changement de scène
+            // EmpÃªche la destruction du Game Manager lors du changement de scÃ¨ne
             DontDestroyOnLoad(gameObject);
         }
         else
         {
-            Destroy(this); // seulement ce composant (pas les autres scripts du meme objet). Évite d'avoir des clones si on retourne au menu
+            Destroy(this); // seulement ce composant (pas les autres scripts du meme objet). Ã‰vite d'avoir des clones si on retourne au menu
         }
     }
 
@@ -50,40 +49,24 @@ public class GameManager : MonoBehaviour
         OnGameModeChanged?.Invoke(newMode);
         Debug.Log($"Mode de jeu choisi : {CurrentMode}");
     }
-    private void Update()
+    // Quitter le jeu (dans l'Ã©diteur : arrÃªte le mode Play). UtilisÃ© par le menu, la pause et l'Ã©cran de score.
+    public static void QuitGame()
     {
-        // RACCOURCIS DE TEST A SUPPRIMER
-
-        if (Keyboard.current == null) return;
-
-        // Appuie sur '1' (pavé numérique ou haut du clavier) pour forcer le mode Challenge
-        if (Keyboard.current.digit1Key.wasPressedThisFrame)
-        {
-            SetGameMode(GameMode.Challenge);
-        }
-
-        // Appuie sur '2' pour simuler l'arrivée d'un client (Génère la recette)
-        if (Keyboard.current.digit2Key.wasPressedThisFrame)
-        {
-            ChangeState(GameState.Client);
-        }
-
-        // Appuie sur '3' pour lancer la préparation du gâteau (Déclenche le chrono)
-        if (Keyboard.current.digit3Key.wasPressedThisFrame)
-        {
-            ChangeState(GameState.Gateau);
-        }
+        Application.Quit();
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
     }
 
     public void ChangeState(GameState newState)
     {
         CurrentState = newState;
-        Debug.Log($"Nouvel état du jeu : {CurrentState}");
+        Debug.Log($"Nouvel Ã©tat du jeu : {CurrentState}");
 
-        // Diffuse l'information à tous les autres scripts abonnés
+        // Diffuse l'information Ã  tous les autres scripts abonnÃ©s
         OnGameStateChanged?.Invoke(newState);
 
-        // Logique centralisée selon l'état
+        // Logique centralisÃ©e selon l'Ã©tat
         switch (newState)
         {
             case GameState.Menu:

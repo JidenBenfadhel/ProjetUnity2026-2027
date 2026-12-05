@@ -17,42 +17,42 @@ public class ScoreScreenUI : MonoBehaviour
     }
 
     [Header("Textes")]
-    public TextMeshProUGUI resultText;
-    public TextMeshProUGUI percentText;
-    public TextMeshProUGUI commentText;
-    public TextMeshProUGUI timeText;
+    [SerializeField] private TextMeshProUGUI resultText;
+    [SerializeField] private TextMeshProUGUI percentText;
+    [SerializeField] private TextMeshProUGUI commentText;
+    [SerializeField] private TextMeshProUGUI timeText;
 
     [Header("Étoiles")]
-    public Image[] stars = new Image[3];
-    public Sprite starFull;
-    public Sprite starEmpty;
+    [SerializeField] private Image[] stars = new Image[3];
+    [SerializeField] private Sprite starFull;
+    [SerializeField] private Sprite starEmpty;
 
     [Header("Détail par critère (Forme, Glaçage, Décorations)")]
-    public CriterionUI[] criteria = new CriterionUI[3];
+    [SerializeField] private CriterionUI[] criteria = new CriterionUI[3];
 
     [Header("Seuils (en %)")]
-    public float threeStarsThreshold = 90f;
-    public float twoStarsThreshold = 70f;
+    [SerializeField] private float threeStarsThreshold = 90f;
+    [SerializeField] private float twoStarsThreshold = 70f;
     [Tooltip("En dessous de ce pourcentage, la partie est perdue")]
-    public float winThreshold = 50f;
+    [SerializeField] private float winThreshold = 50f;
 
     [Header("Couleurs")]
-    public Color winColor = new Color32(245, 143, 164, 255);
-    public Color loseColor = new Color32(113, 89, 80, 255);
+    [SerializeField] private Color winColor = new Color32(245, 143, 164, 255);
+    [SerializeField] private Color loseColor = new Color32(113, 89, 80, 255);
 
     [Header("TEMPORAIRE - valeurs utilisées tant que l'algo de comparaison n'existe pas")]
-    public float demoShape = 90f;
-    public float demoFrosting = 60f;
-    public float demoDecorations = 75f;
+    [SerializeField] private float demoShape = 90f;
+    [SerializeField] private float demoFrosting = 60f;
+    [SerializeField] private float demoDecorations = 75f;
     [Tooltip("Utilisé si la scène est lancée sans être passée par le chrono (TimerManager)")]
-    public float demoTimeTaken = 83f;
-    public float demoTimeAllowed = 120f;
+    [SerializeField] private float demoTimeTaken = 83f;
+    [SerializeField] private float demoTimeAllowed = 120f;
 
     [Header("Scènes")]
     [Tooltip("Scène chargée par le bouton Rejouer")]
-    public string replaySceneName = "Boutique";
+    [SerializeField] private string replaySceneName = "Boutique";
     [Tooltip("Laisser vide pour quitter le jeu (comme le menu). Sinon, nom de la scène à charger.")]
-    public string quitSceneName = "";
+    [SerializeField] private string quitSceneName = "";
 
     // Pattern Observer : prévient (ex : les sons) du résultat affiché (vrai = gagné)
     public static event System.Action<bool> OnResultShown;
@@ -198,9 +198,6 @@ public class ScoreScreenUI : MonoBehaviour
             return;
         }
 
-        Application.Quit();
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#endif
+        GameManager.QuitGame();
     }
 }

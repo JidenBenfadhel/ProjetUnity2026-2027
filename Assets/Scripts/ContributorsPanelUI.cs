@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 public class ContributorsPanelUI : MonoBehaviour
 {
     [Tooltip("Panneau à afficher/cacher (fond noir + page des contributeurs)")]
-    public GameObject panel;
+    [SerializeField] private GameObject panel;
 
     private void Start()
     {

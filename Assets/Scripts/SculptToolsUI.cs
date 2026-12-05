@@ -26,24 +26,24 @@ public class SculptToolsUI : MonoBehaviour
     public enum QuickShape { Round, Hollow, Flatten, Slope }
 
     [Header("Système de découpe")]
-    public UnifiedMeshSplitter cake;
-    public MeshSegmentDrawer drawer;
-    public MeshDeleter deleter;
+    [SerializeField] private UnifiedMeshSplitter cake;
+    [SerializeField] private MeshSegmentDrawer drawer;
+    [SerializeField] private MeshDeleter deleter;
 
     [Header("Boutons des outils libres (pour montrer l'outil sélectionné)")]
-    public Image drawButton;
-    public Image cutButton;
-    public Image deleteButton;
+    [SerializeField] private Image drawButton;
+    [SerializeField] private Image cutButton;
+    [SerializeField] private Image deleteButton;
 
     [Header("Consigne affichée en haut de l'écran")]
-    public TextMeshProUGUI instructionText;
+    [SerializeField] private TextMeshProUGUI instructionText;
 
     [Header("Couleurs")]
-    public Color normalColor = Color.white;
-    public Color selectedColor = new Color(1f, 0.72f, 0.8f, 1f);
+    [SerializeField] private Color normalColor = Color.white;
+    [SerializeField] private Color selectedColor = new Color(1f, 0.72f, 0.8f, 1f);
 
     [Header("Annuler")]
-    public int maxUndo = 30;
+    [SerializeField] private int maxUndo = 30;
 
     public Tool CurrentTool { get; private set; } = Tool.None;
 
