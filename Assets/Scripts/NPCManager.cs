@@ -35,11 +35,19 @@ public class NPCManager : MonoBehaviour
     public int loginAttempts = 3;
 
     [Tooltip("Noms des avatars disponibles dans Genies")]
-    public List<string> avatarNames = new List<string>()
+    public Dictionary<string, float> avatars = new Dictionary<string, float>()
     {
-        "SatoruGojo",
-        "AlexHitchens"
+        { "SatoruGojo", 1.9f },
+        { "AlexHitchens", 2f },
+        { "KarabaLaSorciere", 2f },
+        { "KacperPluta", 1.90f },
+        { "Booba", 1.9f },
+        { "Hamza", 1.5f },
+        { "HommePoire", 1.8f },
+        { "MarineLePen", 1.7f },
+        { "HommePoire", 1.8f }
     };
+
 
     public CustomerState currentState = CustomerState.Loading;
 
@@ -61,7 +69,7 @@ public class NPCManager : MonoBehaviour
             return;
         }
 
-        if (avatarNames == null || avatarNames.Count == 0)
+        if (avatars == null || avatars.Count == 0)
         {
             Debug.LogError("Aucun avatar configuré dans la liste !");
             return;
@@ -158,7 +166,7 @@ public class NPCManager : MonoBehaviour
     {
         List<string> availableAvatars = new List<string>();
 
-        foreach (string name in avatarNames)
+        foreach (string name in avatars.Keys)
         {
             if (!string.IsNullOrWhiteSpace(name))
             {
@@ -172,7 +180,7 @@ public class NPCManager : MonoBehaviour
         // Si un seul avatar est configuré, on le sélectionne.
         if (availableAvatars.Count == 0)
         {
-            foreach (string name in avatarNames)
+            foreach (string name in avatars.Keys)
             {
                 if (!string.IsNullOrWhiteSpace(name))
                 {

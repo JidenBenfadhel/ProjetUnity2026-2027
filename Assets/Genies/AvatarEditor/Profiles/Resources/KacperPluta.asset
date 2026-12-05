@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64192a8731a594adaa28da65ed68a013, type: 3}
+  m_Name: KacperPluta
+  m_EditorClassIdentifier: Genies.Avatars.Customization::Genies.Avatars.Customization.LocalAvatarData
+  equippedAssetIds:
+  - AvatarBase/recmDqoKYpEG1TQV
+  - AvatarEyes/recme09fgV5K9r0C
+  - AvatarBase/recrlURZaOf9jn3qz
+  - AvatarBase/recAZcfj6XJDUFIox
+  - AvatarBase/rec6TNXPRCS47RwFu
+  - AvatarBase/reckbV1AahZ4kJ6PP
+  - Flair/rec77MkRoHD28riKs
+  - WardrobeGear/recTzWrIETQkyGlAD
+  - WardrobeGear/recEIwmGQ8JO643jc
+  - WardrobeGear/reciE0p6CkF0igCdh
+  - WardrobeGear/307654511fdd70db
+  serializedColors:
+    keys:
+    - unified-skin
+    values:
+    - {r: 0.9372549, g: 0.85490197, b: 0.7607843, a: 1}
+  serializedBodyAttributes:
+    keys:
+    - NoseWidth
+    - WeightHeadNeck
+    - ShoulderSize
+    - NoseHeight
+    - WeightArms
+    - WeightUpperTorso
+    - EyeSize
+    values:
+    - 0.20545697
+    - 0.41565812
+    - 0.37793815
+    - 0.05962515
+    - 0.21806192
+    - 0.24860477
+    - 0.22890246
+  serializedTattooIds:
+    keys: 
+    values: []
+  HeadshotTexture: {fileID: 2800000, guid: 58ba45721108111449da0b5c9c17c9e8, type: 3}
+  HeadshotPath: Assets/Genies/AvatarEditor/Headshots\SampleLocalAvatar-headshot.png

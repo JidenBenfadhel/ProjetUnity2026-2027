@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64192a8731a594adaa28da65ed68a013, type: 3}
+  m_Name: Hamza
+  m_EditorClassIdentifier: Genies.Avatars.Customization::Genies.Avatars.Customization.LocalAvatarData
+  equippedAssetIds:
+  - AvatarBase/recmDqoKYpEG1TQV
+  - AvatarEyes/recmE09FgV5eOQ4S
+  - AvatarBase/recla00s6uIUDuCgG
+  - AvatarBase/recaG3AZTGON2489j
+  - AvatarBase/recFYErDFMDgKm1Gv
+  - AvatarBase/reckbV1AahZ4kJ6PP
+  - WardrobeGear/9347d7d122a19568
+  - WardrobeGear/recqmEyKPwQ58KLNF
+  - WardrobeGear/recUwZQ0XC2WjLGmQ
+  - WardrobeGear/recREgK6brP7OHS75
+  - WardrobeGear/rec8PndGqOg2KHAUM
+  - WardrobeGear/rec0XSfsZ5Or1aN4u
+  - AvatarMakeup/recoyhosd0d8CocQ8
+  - AvatarMakeup/recBOkwY1zptSGDsQ
+  serializedColors:
+    keys:
+    - gear-facialHairBase
+    - gear-hairG
+    - unified-skin
+    - gear-facialHairB
+    - gear-hairBase
+    - gear-hairB
+    - gear-facialHairR
+    - gear-hairR
+    - gear-facialHairG
+    values:
+    - {r: 0.047058824, g: 0.047058824, b: 0.047058824, a: 1}
+    - {r: 0.07450981, g: 0.07450981, b: 0.078431375, a: 1}
+    - {r: 0.76862746, g: 0.6431373, b: 0.54509807, a: 1}
+    - {r: 0, g: 0, b: 0, a: 1}
+    - {r: 0.047058824, g: 0.047058824, b: 0.047058824, a: 1}
+    - {r: 0, g: 0, b: 0, a: 1}
+    - {r: 0.0627451, g: 0.05882353, b: 0.0627451, a: 1}
+    - {r: 0.0627451, g: 0.05882353, b: 0.0627451, a: 1}
+    - {r: 0.07450981, g: 0.07450981, b: 0.078431375, a: 1}
+  serializedBodyAttributes:
+    keys:
+    - WeightLowerTorso
+    - Waist
+    - Belly
+    - WeightHeadNeck
+    - ShoulderSize
+    - WeightArms
+    - HipSize
+    - WeightLegs
+    - JawLength
+    - LipPositionVert
+    - WeightUpperTorso
+    - EyeSize
+    values:
+    - 0.007763505
+    - 0.43645763
+    - 0.3514402
+    - 0.48189652
+    - 0.29525554
+    - 0.29758966
+    - 0.0020889044
+    - 0.21813822
+    - -0.17033029
+    - 0.06744945
+    - 0.2577089
+    - -0.80515486
+  serializedTattooIds:
+    keys: 
+    values: []
+  HeadshotTexture: {fileID: 2800000, guid: cee9a04ff56f5d74395261a43c8d6dca, type: 3}
+  HeadshotPath: Assets/Genies/AvatarEditor/Headshots\SampleLocalAvatar-headshot.png
