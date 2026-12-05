@@ -25189,14 +25189,12 @@ MonoBehaviour:
   spawnPoint: {fileID: 1631449416}
   checkoutPoint: {fileID: 1196645364}
   exitPoint: {fileID: 1481903104}
+  sfx_door: {fileID: 8300000, guid: ccfa14791534f394ea0174315d1dfb01, type: 3}
+  doorVolume: 1
   moveSpeed: 2.5
   rotationSpeed: 10
   arrivalDistance: 0.1
-  avatarScale: 1.75
   loginAttempts: 3
-  avatarNames:
-  - SatoruGojo
-  - AlexHitchens
   currentState: 0
 --- !u!4 &1631449416
 Transform:

@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64192a8731a594adaa28da65ed68a013, type: 3}
+  m_Name: Booba
+  m_EditorClassIdentifier: Genies.Avatars.Customization::Genies.Avatars.Customization.LocalAvatarData
+  equippedAssetIds:
+  - AvatarBase/recmDqoKYpEG1TQV
+  - AvatarEyes/recmE09FgV5eOQ4S
+  - AvatarBase/recMIGtwe4tRvmaBw
+  - AvatarBase/recfLaRbL5mJOmBCX
+  - AvatarBase/recFmrFiFNyiySwbg
+  - AvatarBase/rec7TIb2dkM125D6k
+  - Flair/rec77MkRoHD28riKs
+  - WardrobeGear/330cc0fb7c7c5752
+  - WardrobeGear/rec7jadTMZjmbBwgA
+  - WardrobeGear/b7a46051fd012ecf
+  - WardrobeGear/b6a9fd87ac35514b
+  - WardrobeGear/recREgK6brP7OHS75
+  - WardrobeGear/rec0XSfsZ5Or1aN4u
+  serializedColors:
+    keys:
+    - gear-eyelashesR
+    - gear-eyelashesG
+    - gear-facialHairBase
+    - gear-eyelashesB
+    - unified-skin
+    - gear-facialHairR
+    - gear-facialHairB
+    - gear-facialHairG
+    - gear-eyelashesBase
+    values:
+    - {r: 0, g: 0, b: 0, a: 1}
+    - {r: 0, g: 0, b: 0, a: 1}
+    - {r: 0.047058824, g: 0.047058824, b: 0.047058824, a: 1}
+    - {r: 0, g: 0, b: 0, a: 1}
+    - {r: 0.6117647, g: 0.4745098, b: 0.38039216, a: 1}
+    - {r: 0.0627451, g: 0.05882353, b: 0.0627451, a: 1}
+    - {r: 0, g: 0, b: 0, a: 1}
+    - {r: 0.07450981, g: 0.07450981, b: 0.078431375, a: 1}
+    - {r: 0, g: 0, b: 0, a: 1}
+  serializedBodyAttributes:
+    keys:
+    - WeightLowerTorso
+    - Waist
+    - Belly
+    - WeightHeadNeck
+    - ShoulderSize
+    - WeightArms
+    - HipSize
+    - WeightLegs
+    - JawLength
+    - WeightUpperTorso
+    - EyeSize
+    values:
+    - 0.16486216
+    - 0.441082
+    - 0.52030504
+    - 1
+    - 1
+    - 1
+    - 0.19227684
+    - -1
+    - -0.5984924
+    - 0.46310246
+    - -0.052862465
+  serializedTattooIds:
+    keys: 
+    values: []
+  HeadshotTexture: {fileID: 2800000, guid: 2a4d824908bb878428f58114627b4e2d, type: 3}
+  HeadshotPath: Assets/Genies/AvatarEditor/Headshots\SampleLocalAvatar-headshot.png
